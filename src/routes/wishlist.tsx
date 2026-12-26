@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useMemo } from "react";
 import { useShop, useTheme } from "@/lib/store";
 import { productService } from "@/services/product.service";
-import { getProductCollections } from "@/lib/catalog";
+import { getProductCollections, isRemovedProduct } from "@/lib/catalog";
 import { useAuth } from "@/hooks/useAuth";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useCart } from "@/hooks/useCart";
@@ -41,16 +41,20 @@ function WishlistCard({ product, onRemove }: { product: any; onRemove: () => voi
   const [isAdding, setIsAdding] = useState(false);
 
   const handleAddToCart = async () => {
+    if (isRemovedProduct(product)) {
+      toast.error("This product is no longer available for purchase.");
+      return;
+    }
     setIsAdding(true);
     try {
       if (user) {
-        await addToCart.mutateAsync({ product_id: product.id, quantity: 1, price: product.price });
+        await addToCart.mutateAsync({ productId: product.id, quantity: 1 });
       } else {
-        addLocalCart({ product, quantity: 1, price: product.price });
+        addLocalCart(product.slug);
+        toast.success("Added to your bag");
       }
-      toast.success("Added to your bag");
-    } catch (e) {
-      toast.error("Failed to add to bag");
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to add to bag");
     } finally {
       setIsAdding(false);
     }
@@ -65,8 +69,10 @@ function WishlistCard({ product, onRemove }: { product: any; onRemove: () => voi
       className="group surface-glass rounded-[24px] border border-[color:var(--border)] overflow-hidden shadow-sm hover:border-[color:var(--gold)]/30 hover:shadow-md transition-all duration-500 relative flex flex-col h-full"
     >
       <button
+        type="button"
         onClick={onRemove}
-        className="absolute top-4 right-4 z-20 w-8 h-8 bg-[color:var(--background)]/80 backdrop-blur-md rounded-full flex items-center justify-center text-[color:var(--muted-foreground)] hover:text-red-500 hover:bg-white transition-all opacity-0 group-hover:opacity-100 shadow-sm"
+        aria-label={`Remove ${product.name} from wishlist`}
+        className="absolute top-4 right-4 z-20 w-8 h-8 bg-[color:var(--background)]/80 backdrop-blur-md rounded-full flex items-center justify-center text-[color:var(--muted-foreground)] hover:text-red-500 hover:bg-white transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 shadow-sm"
       >
         <X size={14} />
       </button>
@@ -166,10 +172,10 @@ function Wishlist() {
   const baseItems = user
     ? supabaseWishlist
         .map((w) => w.product || products.find((p) => p.id === (w as any).product_id))
-        .filter((p): p is NonNullable<typeof p> => !!p)
+        .filter((p): p is NonNullable<typeof p> => !!p && !isRemovedProduct(p))
     : localWishlist
         .map((slug) => products.find((p) => p.slug === slug))
-        .filter((p): p is NonNullable<typeof p> => !!p);
+        .filter((p): p is NonNullable<typeof p> => !!p && !isRemovedProduct(p));
 
   const filteredAndSortedItems = useMemo(() => {
     let result = [...baseItems];

@@ -1,6 +1,7 @@
 import { useState, memo } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { collections, type Collection } from "@/lib/catalog";
 import { resolveImageUrl } from "@/lib/imageResolver";
 import { Reveal } from "@/components/immersive/Reveal";
@@ -58,15 +59,17 @@ export function LuxuryEditorialCollections() {
           onMouseLeave={() => handleCardHover(null)}
           className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-12 gap-3 md:gap-6"
         >
-          {collections.map((collection, index) => (
-            <CollectionCard
-              key={collection.slug}
-              collection={collection}
-              index={index}
-              hoveredIndex={hoveredIndex}
-              handleCardHover={handleCardHover}
-            />
-          ))}
+          {collections
+            .filter((c) => c.slug !== "oils")
+            .map((collection, index) => (
+              <CollectionCard
+                key={collection.slug}
+                collection={collection}
+                index={index}
+                hoveredIndex={hoveredIndex}
+                handleCardHover={handleCardHover}
+              />
+            ))}
         </div>
       </div>
     </section>
@@ -111,6 +114,10 @@ const CollectionCard = memo(function CollectionCard({
     herbal: {
       imagePosition: "object-center",
       overlayOpacity: isFeatured ? "0.60" : "0.5",
+    },
+    oils: {
+      imagePosition: "object-center",
+      overlayOpacity: isFeatured ? "0.70" : "0.6",
     },
   }[collection.slug as string] || {
     imagePosition: "object-center",
@@ -191,11 +198,10 @@ const CollectionCard = memo(function CollectionCard({
               <div
                 className={`flex items-center justify-center rounded-full border border-white/20 transition-all duration-[400ms] group-hover:border-[color:var(--gold)] group-hover:bg-[color:var(--gold)]/20 backdrop-blur-sm relative overflow-hidden ${isFeatured ? "h-12 w-12" : "h-[40px] w-[40px] min-[375px]:h-[44px] min-[375px]:w-[44px]"}`}
               >
-                <span
-                  className={`text-white transition-transform duration-[400ms] group-hover:translate-x-1 group-hover:text-[color:var(--gold)] z-10 ${isFeatured ? "text-base" : "text-[13px] min-[375px]:text-sm"}`}
-                >
-                  +'
-                </span>
+                <ArrowRight
+                  className={`text-white transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[color:var(--gold)] z-10 ${isFeatured ? "w-5 h-5" : "w-4 h-4"}`}
+                  strokeWidth={1.5}
+                />
                 <div className="absolute inset-0 bg-[color:var(--gold)] scale-0 rounded-full transition-transform duration-[400ms] ease-out group-hover:scale-100 opacity-10" />
               </div>
             </div>

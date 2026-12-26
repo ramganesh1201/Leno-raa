@@ -2,9 +2,9 @@
 @source "../src";
 @import "tw-animate-css";
 @import "@fontsource/dm-serif-display/400.css";
-@import "@fontsource/inter/300.css";
 @import "@fontsource/inter/400.css";
 @import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -37,8 +37,8 @@
   --color-theme: var(--theme);
   --color-theme-soft: var(--theme-soft);
   --color-theme-deep: var(--theme-deep);
-  --font-serif: "DM Serif Display", serif;
-  --font-sans: "Inter", sans-serif;
+  --font-serif: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -46,7 +46,7 @@
 }
 
 :root {
-  --radius: 0.25rem;
+  --radius: 0.625rem;
 
   --ivory: oklch(0.985 0.008 85);
   --cream: oklch(0.96 0.015 82);
@@ -66,7 +66,7 @@
   --secondary: var(--cream);
   --secondary-foreground: var(--charcoal);
   --muted: var(--cream);
-  --muted-foreground: oklch(0.48 0.02 60);
+  --muted-foreground: oklch(0.38 0.016 55);
   --accent: var(--gold);
   --accent-foreground: var(--charcoal);
   --border: oklch(0.86 0.02 78);
@@ -102,6 +102,11 @@
   --theme: oklch(0.5 0.09 60);
   --theme-soft: oklch(0.88 0.04 60);
   --theme-deep: oklch(0.28 0.05 50);
+}
+[data-theme="oils"] {
+  --theme: oklch(0.68 0.12 72);
+  --theme-soft: oklch(0.94 0.04 78);
+  --theme-deep: oklch(0.36 0.08 55);
 }
 
 /* Time-of-day atmosphere — layered subtly on top of the active soap theme.
@@ -142,29 +147,28 @@
   }
   html {
     scroll-behavior: smooth;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   body {
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    font-weight: 300;
-    letter-spacing: 0.01em;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.65;
+    letter-spacing: 0;
     -webkit-font-smoothing: antialiased;
-    transition:
-      background-color 1.4s ease,
-      color 1.4s ease;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.6s ease;
   }
   html {
     transition:
-      --theme 1.2s ease,
-      --theme-soft 1.2s ease,
-      --theme-deep 1.2s ease;
-  }
-  body {
-    font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.7;
-    letter-spacing: 0.01em;
+      --theme 0.8s ease,
+      --theme-soft 0.8s ease,
+      --theme-deep 0.8s ease;
   }
   @media (max-width: 768px) {
     body {
@@ -180,13 +184,10 @@
     }
     .btn-lux,
     .btn-ghost-lux {
-      width: 90%;
-      margin-left: auto;
-      margin-right: auto;
-      min-height: 56px;
-      height: 56px;
-      border-radius: 9999px;
+      min-height: 48px;
+      border-radius: 0.75rem;
       justify-content: center;
+      padding: 0.85rem 1.5rem;
     }
   }
   h1,
@@ -195,7 +196,8 @@
   h4 {
     font-family: var(--font-serif);
     font-weight: 400;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+    line-height: 1.12;
   }
 
 }
@@ -203,15 +205,15 @@
 @utility text-display {
   font-family: var(--font-serif);
   font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.05;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
 }
 
 @utility text-eyebrow {
   font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.15em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -228,94 +230,58 @@
   color: var(--ivory);
 }
 
-/* Luxury premium button interaction (stable, radial highlight, diagonal sweep) */
+/* Luxury premium button interaction (refined rounded corners, crisp typography, smooth elevation) */
 @utility btn-lux {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.95rem 1.75rem;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.875rem 1.85rem;
+  border-radius: 0.75rem;
   font-family: var(--font-sans);
-  font-size: 0.72rem;
-  letter-spacing: 0.28em;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ivory);
   background: var(--forest);
   border: 1px solid var(--forest);
-  /* Crisp shadow and inner glow */
+  cursor: pointer;
   box-shadow:
-    0 4px 14px -4px color-mix(in oklab, var(--charcoal) 30%, transparent),
-    inset 0 1px 2px color-mix(in oklab, white 15%, transparent);
-  /* Hover out timing */
+    0 6px 18px -6px color-mix(in oklab, var(--charcoal) 32%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 16%, transparent);
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   overflow: hidden;
   isolation: isolate;
-  will-change: transform, box-shadow;
 
-  /* Radial cursor reflection layer */
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      120px circle at var(--x, 50%) var(--y, 50%),
-      color-mix(in oklab, white 22%, transparent),
-      transparent 100%
-    );
-    opacity: 0;
-    transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    z-index: -1;
-    pointer-events: none;
-  }
-
-  /* Diagonal light sweep layer */
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      120deg,
-      transparent 20%,
-      color-mix(in oklab, white 35%, transparent) 40%,
-      transparent 60%
-    );
-    transform: translateX(-120%);
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    z-index: -1;
-    pointer-events: none;
-  }
-
-  &:hover {
-    /* Gentle, stable scale */
-    transform: scale(1.015);
-    /* Slightly deeper, more defined shadow */
+  &:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    background: color-mix(in oklab, var(--forest) 88%, black);
+    border-color: color-mix(in oklab, var(--gold) 55%, var(--forest));
     box-shadow:
-      0 8px 24px -6px color-mix(in oklab, var(--charcoal) 45%, transparent),
-      inset 0 1px 5px color-mix(in oklab, white 35%, transparent);
-    border-color: color-mix(in oklab, var(--gold) 40%, var(--forest));
-    /* Faster hover-in timing */
-    transition-duration: 0.25s;
+      0 10px 26px -8px color-mix(in oklab, var(--charcoal) 42%, transparent),
+      inset 0 1px 0 color-mix(in oklab, white 22%, transparent);
   }
-  &:hover::before {
-    opacity: 1;
-    transition-duration: 0.25s;
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+    transition-duration: 0.12s;
+    box-shadow: 0 3px 10px -4px color-mix(in oklab, var(--charcoal) 30%, transparent);
   }
-  &:hover::after {
-    transform: translateX(120%);
-    /* Sweep naturally across */
-    transition-duration: 0.6s;
+  &:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
   }
-  &:active {
-    /* Tactile compression */
-    transform: scale(0.985);
-    transition-duration: 0.15s;
-    box-shadow:
-      0 2px 8px -2px color-mix(in oklab, var(--charcoal) 25%, transparent),
-      inset 0 2px 8px color-mix(in oklab, white 20%, transparent);
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
   }
 }
 
@@ -323,83 +289,49 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.95rem 1.75rem;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.875rem 1.85rem;
+  border-radius: 0.75rem;
   font-family: var(--font-sans);
-  font-size: 0.72rem;
-  letter-spacing: 0.28em;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--foreground);
-  background: transparent;
-  border: 1px solid color-mix(in oklab, var(--foreground) 30%, transparent);
-  box-shadow:
-    0 2px 10px -4px transparent,
-    inset 0 1px 2px transparent;
+  background: color-mix(in oklab, var(--card) 55%, transparent);
+  border: 1px solid color-mix(in oklab, var(--foreground) 24%, transparent);
+  cursor: pointer;
+  box-shadow: 0 2px 8px -4px color-mix(in oklab, var(--charcoal) 12%, transparent);
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   overflow: hidden;
   isolation: isolate;
-  will-change: transform, box-shadow;
 
-  /* Radial cursor reflection layer */
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      120px circle at var(--x, 50%) var(--y, 50%),
-      color-mix(in oklab, var(--gold) 15%, transparent),
-      transparent 100%
-    );
-    opacity: 0;
-    transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    z-index: -1;
-    pointer-events: none;
-  }
-
-  /* Diagonal light sweep layer */
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      120deg,
-      transparent 20%,
-      color-mix(in oklab, var(--gold) 25%, transparent) 40%,
-      transparent 60%
-    );
-    transform: translateX(-120%);
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    z-index: -1;
-    pointer-events: none;
-  }
-
-  &:hover {
-    transform: scale(1.015);
+  &:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    background: color-mix(in oklab, var(--gold) 10%, var(--card));
     border-color: var(--gold);
-    color: var(--gold);
-    box-shadow:
-      0 6px 18px -4px color-mix(in oklab, var(--gold) 20%, transparent),
-      inset 0 1px 4px color-mix(in oklab, var(--gold) 15%, transparent);
-    transition-duration: 0.25s;
+    color: color-mix(in oklab, var(--charcoal) 85%, var(--gold));
+    box-shadow: 0 8px 20px -8px color-mix(in oklab, var(--gold) 30%, transparent);
   }
-  &:hover::before {
-    opacity: 1;
-    transition-duration: 0.25s;
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+    transition-duration: 0.12s;
   }
-  &:hover::after {
-    transform: translateX(120%);
-    transition-duration: 0.6s;
+  &:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
   }
-  &:active {
-    transform: scale(0.985);
-    transition-duration: 0.15s;
-    box-shadow:
-      0 2px 6px -2px color-mix(in oklab, var(--gold) 12%, transparent),
-      inset 0 2px 6px color-mix(in oklab, var(--gold) 12%, transparent);
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
   }
 }
 
@@ -511,8 +443,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .btn-lux:hover,
   .btn-ghost-lux:hover,
+  .btn-lux:hover:not(:disabled),
+  .btn-ghost-lux:hover:not(:disabled),
   .btn-lux:active,
   .btn-ghost-lux:active,
   .nav-icon-btn:hover,
@@ -525,6 +462,36 @@
   .btn-ghost-lux::after,
   .nav-icon-btn::before {
     display: none !important;
+  }
+  .dot-float,
+  .leaf-drift,
+  .petal-drift,
+  .smoke-drift,
+  .steam-rise,
+  .cream-drift,
+  .rotate-slow,
+  .breathe,
+  .shimmer-sweep::after,
+  .light-ray {
+    animation: none !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  nav,
+  aside,
+  .print\:hidden {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
   }
 }
 

@@ -10,9 +10,22 @@ import { resolveImageUrl } from "@/lib/imageResolver";
 import { SplitText } from "@/components/immersive/SplitText";
 import { Reveal } from "@/components/immersive/Reveal";
 import { AnimatePresence, motion } from "framer-motion";
-import { Trash2, Heart, Plus, Minus, ArrowLeft, ShoppingBag } from "lucide-react";
+import { Trash2, Heart, Plus, Minus, ArrowLeft, ShoppingBag, Truck, CheckCircle2 } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
-import { calculateDeliveryFee } from "@/lib/shipping";
+import {
+  FREE_SHIPPING_THRESHOLD,
+  calculateDeliveryFee,
+  formatShippingCost,
+  getShippingMessage,
+  hasUnlockedFreeShipping,
+} from "@/lib/shipping";
+import {
+  CUSTOM_BASE_PRICE,
+  CUSTOM_MIN_QUANTITY,
+  calculateCustomUnitPrice,
+} from "@/lib/customization";
+import { isRemovedProduct } from "@/lib/catalog";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -69,42 +82,62 @@ function CartPage() {
     setTheme("default");
   }, [setTheme]);
 
-  const localCart = localCartRaw.map((item) => {
-    if (item.customId) {
-      const design = useShop.getState().savedDesigns.find((d) => d.id === item.customId);
+  const localCart = localCartRaw
+    .map((item) => {
+      if (item.customId) {
+        const design = useShop.getState().savedDesigns.find((d) => d.id === item.customId);
+        const unitPrice =
+          design?.estimated_price ??
+          calculateCustomUnitPrice({
+            skinType: design?.skin_type,
+            coreActive: design?.core_active,
+            fragrance: design?.fragrance,
+          });
+        return {
+          id: item.slug,
+          quantity: Math.max(CUSTOM_MIN_QUANTITY, item.quantity),
+          customization: design
+            ? {
+                preview_image: null,
+                estimated_price: unitPrice,
+                calculated_price: unitPrice,
+                shape: design.shape,
+                skin_type: design.skin_type,
+                core_active: design.core_active,
+                fragrance: design.fragrance,
+                base_soap: design.texture,
+                ingredients: design.ingredients,
+                packaging: design.packaging,
+              }
+            : null,
+        };
+      }
+      const product = products.find((p) => p.slug === item.slug);
+      if (!product || isRemovedProduct(product)) return null;
       return {
         id: item.slug,
         quantity: item.quantity,
-        customization: design
-          ? {
-              preview_image: null,
-              estimated_price: 480,
-              shape: design.shape,
-              fragrance: design.fragrance,
-              base_soap: design.texture,
-              ingredients: design.ingredients,
-              packaging: design.packaging,
-            }
-          : null,
+        product: product,
       };
-    }
-    const product = products.find((p) => p.slug === item.slug);
-    return {
-      id: item.slug,
-      quantity: item.quantity,
-      product: product,
-    };
-  });
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null);
 
-  const cart = user ? supabaseCart : localCart;
+  const cart = user ? supabaseCart.filter((i) => !isRemovedProduct(i.product)) : localCart;
 
   const subtotal = cart.reduce((a, i) => {
-    const price = i.product?.price || i.customization?.estimated_price || 0;
+    const price =
+      i.product?.price ??
+      i.customization?.calculated_price ??
+      i.customization?.estimated_price ??
+      0;
     return a + price * i.quantity;
   }, 0);
 
   const cartQuantity = cart.reduce((a, i) => a + i.quantity, 0);
   const deliveryFee = calculateDeliveryFee(subtotal);
+  const freeShippingUnlocked = hasUnlockedFreeShipping(subtotal);
+  const shippingMessage = getShippingMessage(subtotal);
+  const progressPercent = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
 
   // Get 3 recommendations excluding items in cart
   const recommendations = useMemo(() => {
@@ -196,7 +229,12 @@ function CartPage() {
                       products.find((p) => p.slug === (item as any).product_id);
                     const custom = item.customization;
 
-                    const price = product?.price || custom?.estimated_price || 0;
+                    const price =
+                      product?.price ??
+                      custom?.calculated_price ??
+                      custom?.estimated_price ??
+                      (custom ? CUSTOM_BASE_PRICE : 0);
+                    const isCustomItem = !product && !!custom;
                     let name = "Custom Design";
                     if (product) name = product.name;
                     else if (custom) name = `Custom ${custom.fragrance || "Soap"}`;
@@ -261,7 +299,11 @@ function CartPage() {
                               <>
                                 <span className="flex items-center gap-1.5">
                                   <span className="w-1 h-1 rounded-full bg-[color:var(--gold)]" />{" "}
-                                  90g Bar
+                                  {product.weight && !product.weight.toLowerCase().includes("admin")
+                                    ? product.weight
+                                    : product.collection === "oils"
+                                      ? "15 ml"
+                                      : "90g Bar"}
                                 </span>
                                 {product.ui_metadata?.skin_type && (
                                   <span className="flex items-center gap-1.5">
@@ -322,16 +364,26 @@ function CartPage() {
                                 whileHover={{ scale: 1.05, backgroundColor: "var(--gold)" }}
                                 whileTap={{ scale: 0.95 }}
                                 onClick={() => {
+                                  const nextQty = item.quantity - 1;
+                                  if (isCustomItem && nextQty > 0 && nextQty < CUSTOM_MIN_QUANTITY) {
+                                    toast.error(
+                                      `Custom soap orders require a minimum of ${CUSTOM_MIN_QUANTITY} soaps.`,
+                                    );
+                                    return;
+                                  }
                                   if (user)
                                     updateQuantity.mutate({
                                       id: item.id,
-                                      quantity: item.quantity - 1,
+                                      quantity: nextQty,
                                     });
-                                  else localUpdateQuantity(item.id, item.quantity - 1);
+                                  else localUpdateQuantity(item.id, nextQty);
                                 }}
-                                className="w-12 h-12 md:w-8 md:h-8 rounded-full flex items-center justify-center transition-colors hover:text-black"
+                                className="w-12 h-12 md:w-8 md:h-8 rounded-full flex items-center justify-center transition-colors hover:text-black disabled:opacity-40"
                                 aria-label="Decrease"
-                                disabled={user ? updateQuantity.isPending : false}
+                                disabled={
+                                  (user ? updateQuantity.isPending : false) ||
+                                  (isCustomItem && item.quantity <= CUSTOM_MIN_QUANTITY)
+                                }
                               >
                                 <Minus size={14} />
                               </motion.button>
@@ -418,7 +470,33 @@ function CartPage() {
 
             <div className="w-full lg:w-[380px] shrink-0">
               <div className="fixed md:sticky bottom-0 md:bottom-auto left-0 md:left-auto top-auto md:top-32 w-full md:w-auto z-[100] md:z-auto surface-glass bg-[color:var(--background)]/90 backdrop-blur-xl md:bg-transparent px-4 pt-4 pb-[calc(16px+var(--safe-bottom,0px))] md:p-8 rounded-none rounded-t-2xl md:rounded-none md:rounded-[20px] border-t border-b-0 border-l-0 border-r-0 md:border md:border-[color:var(--border)] shadow-[0_-10px_40px_rgba(0,0,0,0.05)] md:shadow-xl">
-                <h2 className="text-display mb-8 text-2xl hidden md:block">Order Summary</h2>
+                <h2 className="text-display mb-6 text-2xl hidden md:block">Order Summary</h2>
+
+                {/* Free Shipping Progress Banner */}
+                <div
+                  className={`mb-4 md:mb-6 rounded-xl p-3 md:p-4 border text-xs leading-relaxed transition-colors ${
+                    freeShippingUnlocked
+                      ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-800 dark:text-emerald-300"
+                      : "bg-[color:var(--gold)]/8 border-[color:var(--gold)]/25 text-[color:var(--foreground)]"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 font-medium">
+                    {freeShippingUnlocked ? (
+                      <CheckCircle2 size={15} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    ) : (
+                      <Truck size={15} className="shrink-0 text-[color:var(--gold)]" />
+                    )}
+                    <span>{shippingMessage}</span>
+                  </div>
+                  <div className="mt-2.5 h-1.5 w-full rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        freeShippingUnlocked ? "bg-emerald-500" : "bg-[color:var(--gold)]"
+                      }`}
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                </div>
 
                 <div className="space-y-4 border-b border-[color:var(--border)] pb-6 text-sm tracking-widest text-[color:var(--muted-foreground)] hidden md:block">
                   <div className="flex justify-between">
@@ -429,14 +507,31 @@ function CartPage() {
                   </div>
                   <div className="flex justify-between">
                     <span>Shipping</span>
-                    <span className="text-[color:var(--foreground)]">
-                      {deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}
+                    <span
+                      className={
+                        freeShippingUnlocked
+                          ? "text-emerald-700 dark:text-emerald-400 font-medium"
+                          : "text-[color:var(--foreground)]"
+                      }
+                    >
+                      {formatShippingCost(deliveryFee)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Tax</span>
                     <span>Included</span>
                   </div>
+                </div>
+
+                <div className="flex justify-between text-xs text-[color:var(--muted-foreground)] mb-1 md:hidden">
+                  <span>Shipping</span>
+                  <span
+                    className={
+                      freeShippingUnlocked ? "text-emerald-700 dark:text-emerald-400 font-medium" : ""
+                    }
+                  >
+                    {formatShippingCost(deliveryFee)}
+                  </span>
                 </div>
 
                 <div className="mt-0 md:mt-6 mb-3 md:mb-0 flex justify-between items-center md:items-end">

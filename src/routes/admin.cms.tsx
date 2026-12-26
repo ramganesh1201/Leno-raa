@@ -181,7 +181,7 @@ function AdminCMSPage() {
                   <input
                     type="text"
                     className="w-full bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg p-2.5 outline-none focus:border-blue-500 transition-colors"
-                    defaultValue="Free shipping on orders over ₹1500"
+                    defaultValue="Free shipping on orders of ₹1,000 or more"
                   />
                 </div>
                 <div>

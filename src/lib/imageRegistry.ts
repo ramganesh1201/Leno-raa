@@ -22,6 +22,9 @@ import oats from "@/assets/soaps/oats.webp";
 import orange from "@/assets/soaps/orange.webp";
 import rose from "@/assets/soaps/rose.webp";
 import tomato from "@/assets/soaps/tomato.webp";
+import rosePetalsSoap from "@/assets/soaps/Rose petals soap.jpeg";
+import suvarnaGlowOil from "@/assets/soaps/Suvarna glow oil.jpeg";
+import goatMilkSoapNew from "@/assets/soaps/Goat milk soap.jpeg";
 
 export const IMAGE_REGISTRY: Record<string, string> = {
   "all-soaps.webp": allSoaps,
@@ -48,4 +51,10 @@ export const IMAGE_REGISTRY: Record<string, string> = {
   "orange.webp": orange,
   "rose.webp": rose,
   "tomato.webp": tomato,
+  "Rose petals soap.jpeg": rosePetalsSoap,
+  "Suvarna glow oil.jpeg": suvarnaGlowOil,
+  "Goat milk soap.jpeg": goatMilkSoapNew,
+  "rose-petals-soap.jpeg": rosePetalsSoap,
+  "suvarna-glow-oil.jpeg": suvarnaGlowOil,
+  "goat-milk-soap.jpeg": goatMilkSoapNew,
 };

@@ -12,7 +12,16 @@ const AUTOPLAY_DURATION = 6000;
 export function CraftsmanshipSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
 
   const nextSlide = () => {
     setCurrentIndex((prev) => (prev + 1) % craftsmanshipSlides.length);
@@ -23,14 +32,14 @@ export function CraftsmanshipSection() {
   };
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || reducedMotion) return;
 
     const timer = setInterval(() => {
       nextSlide();
     }, AUTOPLAY_DURATION);
 
     return () => clearInterval(timer);
-  }, [currentIndex, isPaused]);
+  }, [currentIndex, isPaused, reducedMotion]);
 
   // Touch handlers for mobile swiping
   const handleTouchStart = (e: React.TouchEvent) => {

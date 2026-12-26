@@ -8,12 +8,15 @@ const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffec
 export function CinematicIntro() {
   const [visible, setVisible] = useState(() => {
     if (typeof window === "undefined") return false;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
     return !sessionStorage.getItem(KEY);
   });
   const [ready, setReady] = useState(false);
+  const [particleCount, setParticleCount] = useState(16);
 
   useEffect(() => {
     setReady(true);
+    setParticleCount(window.innerWidth < 768 ? 10 : 20);
   }, []);
 
   useEffect(() => {
@@ -49,7 +52,7 @@ export function CinematicIntro() {
           <div className="absolute inset-0 bg-gradient-to-b from-[#0a0906]/70 via-transparent to-[#0a0906]/90" />
 
           {/* Drifting particles */}
-          {Array.from({ length: 40 }).map((_, i) => (
+          {Array.from({ length: particleCount }).map((_, i) => (
             <motion.span
               key={i}
               initial={{ opacity: 0, y: 50 }}
@@ -64,7 +67,7 @@ export function CinematicIntro() {
               }}
               className="absolute bottom-0 h-1 w-1 rounded-full bg-[color:var(--gold-soft,#e6c98a)]"
               style={{
-                left: `${(i * 2.5) % 100}%`,
+                left: `${(i * (100 / particleCount)) % 100}%`,
                 boxShadow: "0 0 12px currentColor",
               }}
             />
@@ -83,7 +86,7 @@ export function CinematicIntro() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.6, delay: 1.4 }}
-              className="text-display text-4xl md:text-3xl md:text-4xl sm:text-4xl md:text-3xl md:text-4xl md:text-3xl md:text-4xl md:text-4xl md:text-3xl md:text-4xl md:text-3xl md:text-4xl md:text-4xl md:text-3xl md:text-4xl"
+              className="text-display text-5xl sm:text-6xl md:text-7xl"
             >
               Lenoraa
             </motion.h1>

@@ -256,7 +256,7 @@ function AdminSettingsPage() {
                       <input
                         type="number"
                         name="shipping_charge"
-                        value={formData.shipping_charge ?? 0}
+                        value={formData.shipping_charge ?? 70}
                         onChange={handleChange}
                         className="w-full bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg p-2.5 outline-none focus:border-blue-500 transition-colors"
                       />
@@ -268,12 +268,12 @@ function AdminSettingsPage() {
                       <input
                         type="number"
                         name="free_shipping_threshold"
-                        value={formData.free_shipping_threshold ?? 0}
+                        value={formData.free_shipping_threshold ?? 1000}
                         onChange={handleChange}
                         className="w-full bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg p-2.5 outline-none focus:border-blue-500 transition-colors"
                       />
                       <p className="text-xs text-neutral-500 mt-1">
-                        Orders above this amount will have ₹0 shipping.
+                        Orders of ₹1,000 or above receive FREE shipping (₹0). Orders below ₹1,000 incur ₹70 shipping.
                       </p>
                     </div>
                   </div>

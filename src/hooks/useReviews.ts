@@ -27,9 +27,14 @@ export function useReviews(productId: string) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
+  const isValidProductId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    productId || "",
+  );
+
   // Fetch approved reviews + current user's pending reviews
   const reviewsQuery = useQuery({
     queryKey: ["reviews", productId, user?.id],
+    enabled: isValidProductId,
     queryFn: async () => {
       const [approvedRes, pendingRes] = await Promise.all([
         supabase

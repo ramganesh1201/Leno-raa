@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { AmbiencePreset, ThemeKey } from "./catalog";
+import { CUSTOM_MIN_QUANTITY, calculateCustomUnitPrice } from "./customization";
 
 export interface CustomDesign {
   id: string;
@@ -16,6 +17,7 @@ export interface CustomDesign {
   giftBox?: boolean;
   skin_type?: string;
   core_active?: string;
+  estimated_price?: number;
   createdAt: number;
 }
 
@@ -30,8 +32,8 @@ interface ShopState {
   wishlist: string[];
   recentlyViewed: string[];
   savedDesigns: CustomDesign[];
-  addToCart: (slug: string) => void;
-  addCustomToCart: (design: CustomDesign) => void;
+  addToCart: (slug: string, quantity?: number) => void;
+  addCustomToCart: (design: CustomDesign, quantity?: number) => void;
   removeFromCart: (slug: string) => void;
   setQuantity: (slug: string, q: number) => void;
   toggleWishlist: (slug: string) => void;
@@ -49,21 +51,50 @@ export const useShop = create<ShopState>()(
       wishlist: [],
       recentlyViewed: [],
       savedDesigns: [],
-      addToCart: (slug) =>
+      addToCart: (slug, quantity = 1) =>
         set((s) => {
+          const safeQty = Math.max(1, Math.floor(quantity || 1));
           const existing = s.cart.find((i) => i.slug === slug && !i.customId);
           if (existing)
             return {
               cart: s.cart.map((i) =>
-                i.slug === slug && !i.customId ? { ...i, quantity: i.quantity + 1 } : i,
+                i.slug === slug && !i.customId ? { ...i, quantity: i.quantity + safeQty } : i,
               ),
             };
-          return { cart: [...s.cart, { slug, quantity: 1 }] };
+          return { cart: [...s.cart, { slug, quantity: safeQty }] };
         }),
-      addCustomToCart: (design) =>
-        set((s) => ({
-          cart: [...s.cart, { slug: `custom-${design.id}`, quantity: 1, customId: design.id }],
-        })),
+      addCustomToCart: (design, quantity = CUSTOM_MIN_QUANTITY) =>
+        set((s) => {
+          const safeQty = Math.max(CUSTOM_MIN_QUANTITY, Math.floor(quantity || CUSTOM_MIN_QUANTITY));
+          const customSlug = `custom-${design.id}`;
+          const existing = s.cart.find((i) => i.slug === customSlug);
+          const normalizedDesign: CustomDesign = {
+            ...design,
+            estimated_price:
+              design.estimated_price ??
+              calculateCustomUnitPrice({
+                skinType: design.skin_type,
+                coreActive: design.core_active,
+                fragrance: design.fragrance,
+              }),
+          };
+          const savedDesigns = s.savedDesigns.some((d) => d.id === design.id)
+            ? s.savedDesigns.map((d) => (d.id === design.id ? normalizedDesign : d))
+            : [normalizedDesign, ...s.savedDesigns].slice(0, 30);
+
+          if (existing) {
+            return {
+              savedDesigns,
+              cart: s.cart.map((i) =>
+                i.slug === customSlug ? { ...i, quantity: Math.max(CUSTOM_MIN_QUANTITY, i.quantity + safeQty) } : i,
+              ),
+            };
+          }
+          return {
+            savedDesigns,
+            cart: [...s.cart, { slug: customSlug, quantity: safeQty, customId: design.id }],
+          };
+        }),
       removeFromCart: (slug) => set((s) => ({ cart: s.cart.filter((i) => i.slug !== slug) })),
       setQuantity: (slug, q) =>
         set((s) => ({
@@ -142,6 +173,7 @@ const defaultAmbience: Record<ThemeKey | "default", AmbiencePreset> = {
   nourish: "cream",
   relax: "petals",
   herbal: "leaves",
+  oils: "goldDust",
 };
 
 export const useTheme = create<ThemeState>((set) => ({

@@ -1,24 +1,24 @@
-import type { Product } from "@/lib/catalog";
+import { isRemovedProduct, type Product } from "@/lib/catalog";
 
-// Mapping of Soap Name to Skin Type
+// Mapping of Soap Name to Skin Type (active catalogue only)
 export const skinTypeMap: Record<string, string> = {
   Menthol: "Combination / Oily",
   Orange: "Combination / Oily",
-  "Goat Milk": "All Skin Types",
   Lavender: "Dry / Sensitive",
   "Aloe Vera": "Dry / Sensitive",
+  "Aloe Vera Gel": "All Skin Types",
   Tomato: "Normal / Combination / Sensitive",
   Manjichandan: "All Skin Types",
   Charcoal: "Oily / Acne Prone",
   "Golden Nalpa Glow": "Dry / Normal",
   "Ayurvedic Herbal": "Sensitive / Oily",
-  "Rose Blossom": "All Skin Types",
-  "Golden Oats": "Ultra Sensitive / Kids",
-  "Butter with Milk": "Ultra Sensitive / Kids",
   "Coffee Latte": "Oily / Acne Prone",
+  "Rose Butterfly Blush": "General Daily Use",
+  "Kuppi Amrut": "Dry Skin",
+  "Suvarna Glow Oil": "Ayurvedic Skincare Oil",
 };
 
-// Mapping of Skin Concern to an array of Soap Names
+// Mapping of Skin Concern to an array of Soap Names (active catalogue only)
 export const skinConcernMap: Record<string, string[]> = {
   "Dark Spots / Uneven Skin Tone": ["Golden Nalpa Glow", "Tomato", "Orange", "Manjichandan"],
   "Tan / Dull Skin": ["Golden Nalpa Glow", "Orange", "Tomato", "Manjichandan"],
@@ -27,10 +27,9 @@ export const skinConcernMap: Record<string, string[]> = {
   "Closed Comedones / Congested Skin": ["Charcoal", "Coffee Latte"],
   "Large-looking Pores": ["Charcoal", "Menthol", "Coffee Latte"],
   "Acne Marks / Post-Acne Dullness": ["Golden Nalpa Glow", "Tomato", "Manjichandan"],
-  "Sensitive / Redness-prone Skin": ["Aloe Vera", "Lavender", "Golden Oats"],
-  "Ultra-Sensitive Skin / Kids": ["Golden Oats", "Butter with Milk"],
-  "Dry / Dehydrated Skin": ["Goat Milk", "Aloe Vera", "Butter with Milk"],
-  "Relaxation / Refreshing Bath": ["Rose Blossom", "Lavender", "Menthol"],
+  "Sensitive / Redness-prone Skin": ["Aloe Vera", "Aloe Vera Gel", "Lavender"],
+  "Dry / Dehydrated Skin": ["Aloe Vera", "Aloe Vera Gel", "Lavender", "Kuppi Amrut"],
+  "Relaxation / Refreshing Bath": ["Lavender", "Menthol", "Rose Butterfly Blush"],
 };
 
 // Helper to normalize strings for comparison
@@ -89,8 +88,12 @@ export function getRecommendations(
   const results: RecommendationResult[] = [];
 
   for (const product of allProducts) {
-    // Exclude the currently viewed product
-    if (product.id === currentProduct.id || product.slug === currentProduct.slug) {
+    // Exclude discontinued products and the currently viewed product
+    if (
+      isRemovedProduct(product) ||
+      product.id === currentProduct.id ||
+      product.slug === currentProduct.slug
+    ) {
       continue;
     }
 

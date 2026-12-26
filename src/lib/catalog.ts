@@ -3,22 +3,63 @@ import envCalm from "@/assets/env-calm.webp";
 import envNourish from "@/assets/env-nourish.webp";
 import envRelax from "@/assets/env-relax.webp";
 import envHerbal from "@/assets/env-herbal.webp";
-import lavender from "@/assets/soaps/lavender.webp";
-import menthol from "@/assets/soaps/menthol.webp";
-import aloeVera from "@/assets/soaps/aloeVera.webp";
-import tomato from "@/assets/soaps/tomato.webp";
-import orange from "@/assets/soaps/orange.webp";
-import buttermilk from "@/assets/soaps/buttersoap.webp";
-import oats from "@/assets/soaps/oats.webp";
-import aloeveragel from "@/assets/soaps/aloeveragel.webp";
-import charcoal from "@/assets/soaps/charcoal.webp";
-import nalpamaradhi from "@/assets/soaps/nalpamaradhi.webp";
-import manji from "@/assets/soaps/manji.webp";
-import goatmilk from "@/assets/soaps/goatmilk.webp";
-import ayuherbal from "@/assets/soaps/ayuherbal.webp";
-import coffeelatte from "@/assets/soaps/coffee.webp";
 
-export type ThemeKey = "radiance" | "calm" | "nourish" | "relax" | "herbal";
+export type ThemeKey = "radiance" | "calm" | "nourish" | "relax" | "herbal" | "oils";
+
+/**
+ * Products discontinued from the active customer-facing catalogue.
+ * Historical orders and database rows referencing these products are preserved.
+ * NOTE: Goat Milk Soap has been reintroduced as a new active product.
+ * NOTE: Rose Petals Soap is a separate new product from Rose Blossom Soap.
+ */
+const REMOVED_PRODUCT_SLUGS = new Set([
+  "rose blossom soap",
+  "rose-blossom-soap",
+  "rose-blossom",
+  "golden-oats soap",
+  "golden-oats-soap",
+  "oats-soap",
+  "oats",
+  "butter with milk soap",
+  "butter-with-milk-soap",
+  "butter-with-milk",
+  "kids-soap",
+  "kids soap",
+  "kid-soap",
+  "kid soap",
+]);
+
+const REMOVED_PRODUCT_IDS = new Set([
+  "6a88095e-2d96-464e-9ff0-d29466167e03", // Rose Blossom Soap
+  "fa444c4d-7320-4a3f-846c-3b9be0182229", // Golden Oats Soap
+  "4e96fdee-e424-45f0-9766-b6a8c8fc5d01", // Butter with Milk Soap
+]);
+
+const REMOVED_NAME_PATTERNS = [
+  /rose\s*blossom/i,
+  /\boats\b/i,
+  /butter\s*with\s*milk/i,
+  /\bkids?\s*soap\b/i,
+];
+
+export function isRemovedProduct(
+  product?: { id?: string | null; slug?: string | null; name?: string | null; status?: string | null } | null,
+): boolean {
+  if (!product) return false;
+  if (product.status && product.status.toLowerCase() === "inactive") return true;
+  if (product.id && REMOVED_PRODUCT_IDS.has(product.id)) return true;
+
+  const slug = (product.slug || "").toLowerCase().trim();
+  if (slug && REMOVED_PRODUCT_SLUGS.has(slug)) return true;
+
+  const name = (product.name || "").trim();
+  if (name && REMOVED_NAME_PATTERNS.some((pattern) => pattern.test(name))) return true;
+  if (slug && REMOVED_NAME_PATTERNS.some((pattern) => pattern.test(slug.replace(/[-_]+/g, " ")))) {
+    return true;
+  }
+
+  return false;
+}
 
 export type AmbiencePreset =
   "goldDust" | "mist" | "pollen" | "petals" | "leaves" | "smoke" | "cream" | "steam";
@@ -29,12 +70,20 @@ export interface Product {
   name: string;
   collection: ThemeKey;
   collections?: ThemeKey[];
+  category?: string;
   price: number;
+  weight?: string;
+  packaging?: string;
+  stock?: number;
+  status?: string;
+  featured?: boolean;
   tagline: string;
   description: string;
   skinType?: string;
   ingredients: string[];
   benefits: string[];
+  features?: string[];
+  howToUse?: string[];
   notes: string;
   ambience: AmbiencePreset;
   /** Primary accent color for UI elements (buttons, stars, borders) */
@@ -43,6 +92,8 @@ export interface Product {
   bgTint: string;
   image?: string;
   images?: string[];
+  /** True when the product awaits admin-configured pricing or images */
+  needsAdminSetup?: boolean;
 }
 
 export interface Collection {
@@ -138,6 +189,23 @@ export const collections: Collection[] = [
     benefits: ["Traditional herbal blend", "Supports skin health", "Helps maintain balance"],
     image: envHerbal,
     ambience: "leaves",
+  },
+  {
+    slug: "oils",
+    id: "b9d2a64e-8f1c-4e53-9d1a-4c32e7f01a88",
+    name: "Skincare Oils",
+    eyebrow: "Chapter VI",
+    purpose: "Ayurvedic Herbal Oils for Daily Rituals",
+    scene: "Botanical Elixir",
+    environment:
+      "Traditional herbal oil infusions housed in protective amber glass dropper bottles.",
+    benefits: [
+      "Herbal Ayurvedic oil blends",
+      "Amber glass dropper packaging",
+      "Thoughtfully crafted small batches",
+    ],
+    image: envRadiance,
+    ambience: "goldDust",
   },
 ];
 

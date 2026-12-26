@@ -27,6 +27,8 @@ import {
   LogOut,
   Moon,
   Sun,
+  GraduationCap,
+  BookOpen,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
@@ -54,10 +56,39 @@ function AdminLayout() {
     }
   }, [isDarkMode]);
 
-  if (isAuthLoading || isProfileLoading || profile?.role !== "admin") {
+  if (isAuthLoading || (user && isProfileLoading)) {
     return (
       <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center text-sm tracking-widest uppercase">
         Verifying Clearance...
+      </div>
+    );
+  }
+
+  if (!user || profile?.role !== "admin") {
+    return (
+      <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 flex items-center justify-center px-6">
+        <div className="max-w-md w-full text-center space-y-6 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-10 shadow-sm">
+          <h1 className="font-serif text-3xl text-neutral-900 dark:text-white">Access Restricted</h1>
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+            This area is reserved for authorized Lenoraa administrators.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link
+              to="/"
+              className="px-5 py-2.5 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-sm font-medium hover:opacity-90 transition-opacity"
+            >
+              Return Home
+            </Link>
+            {!user && (
+              <Link
+                to="/auth/login"
+                className="px-5 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-sm font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              >
+                Sign In
+              </Link>
+            )}
+          </div>
+        </div>
       </div>
     );
   }
@@ -69,6 +100,13 @@ function AdminLayout() {
         { label: "Dashboard", to: "/admin", icon: LayoutDashboard },
         { label: "Orders", to: "/admin/orders", icon: ShoppingBag },
         { label: "Payments", to: "/admin/payments", icon: CheckSquare },
+      ],
+    },
+    {
+      title: "Academy",
+      items: [
+        { label: "Enrollments & Payments", to: "/admin/academy", icon: GraduationCap },
+        { label: "Course Content", to: "/admin/academy-content", icon: BookOpen },
       ],
     },
     {

@@ -17,6 +17,11 @@ import {
 import type { Product } from "@/lib/catalog";
 import { useState, useMemo, memo } from "react";
 import { resolveImageUrl } from "@/lib/imageResolver";
+import { useAuth } from "@/hooks/useAuth";
+import { useWishlist } from "@/hooks/useWishlist";
+import { useCart } from "@/hooks/useCart";
+import { useShop } from "@/lib/store";
+import { toast } from "sonner";
 import {
   Drawer,
   DrawerContent,
@@ -39,6 +44,34 @@ export const MobileCollectionLayout = memo(function MobileCollectionLayout({
 }) {
   const [activeFilter, setActiveFilter] = useState("All");
   const [sortOption, setSortOption] = useState("Recommended");
+  const { user } = useAuth();
+  const { wishlist: supabaseWishlist, toggleWishlist: toggleSupabaseWishlist } = useWishlist();
+  const { addToCart } = useCart();
+  const localWishlist = useShop((s) => s.wishlist);
+  const toggleLocalWishlist = useShop((s) => s.toggleWishlist);
+  const addLocalCart = useShop((s) => s.addToCart);
+
+  const isSavedProduct = (product: Product) =>
+    user
+      ? supabaseWishlist.some((w) => w.product_id === product.id)
+      : localWishlist.includes(product.slug);
+
+  const handleToggleWishlist = (product: Product) => {
+    if (user) {
+      toggleSupabaseWishlist.mutate(product.id);
+    } else {
+      toggleLocalWishlist(product.slug);
+    }
+  };
+
+  const handleQuickAdd = (product: Product) => {
+    if (user) {
+      addToCart.mutate({ productId: product.id, quantity: 1 });
+    } else {
+      addLocalCart(product.slug);
+      toast.success("Added to Bag");
+    }
+  };
 
   const filteredItems = useMemo(() => {
     let result = items;
@@ -180,15 +213,20 @@ export const MobileCollectionLayout = memo(function MobileCollectionLayout({
                   decoding="async"
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-                <div
+                <button
+                  type="button"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
+                    handleToggleWishlist(p);
                   }}
-                  className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white border border-white/20 active:bg-white/40 transition-colors cursor-pointer"
+                  aria-label={isSavedProduct(p) ? `Remove ${p.name} from wishlist` : `Save ${p.name} to wishlist`}
+                  className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/25 backdrop-blur-md flex items-center justify-center text-white border border-white/25 active:bg-white/40 transition-colors cursor-pointer"
                 >
-                  <Heart className="w-4 h-4" />
-                </div>
+                  <Heart
+                    className={`w-4 h-4 ${isSavedProduct(p) ? "fill-[color:var(--gold)] text-[color:var(--gold)]" : ""}`}
+                  />
+                </button>
               </div>
               <div className="flex flex-col flex-1">
                 {ratingsMap?.[p.id]?.count ? (
@@ -210,15 +248,18 @@ export const MobileCollectionLayout = memo(function MobileCollectionLayout({
                   <span className="text-sm font-serif text-[color:var(--foreground)]">
                     ₹{new Intl.NumberFormat("en-IN").format(p.price)}
                   </span>
-                  <div
+                  <button
+                    type="button"
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
+                      handleQuickAdd(p);
                     }}
+                    aria-label={`Add ${p.name} to bag`}
                     className="w-7 h-7 rounded-full bg-[color:var(--foreground)] text-[color:var(--background)] flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
-                  </div>
+                  </button>
                 </div>
               </div>
             </Link>

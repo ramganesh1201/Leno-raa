@@ -6,6 +6,7 @@ import { useShop } from "@/lib/store";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, ShoppingBag, Edit3, Trash2, Droplets } from "lucide-react";
 import { toast } from "sonner";
+import { CUSTOM_BASE_PRICE, CUSTOM_MIN_QUANTITY } from "@/lib/customization";
 
 export const Route = createFileRoute("/account/saved-designs")({
   component: SavedDesignsPage,
@@ -108,11 +109,18 @@ function SavedDesignsPage() {
                     <div className="text-display text-2xl group-hover:text-[color:var(--gold)] transition-colors">
                       {name}
                     </div>
-                    {!isLocal && (
+                    <div className="text-right">
                       <div className="text-sm font-medium">
-                        ₹{new Intl.NumberFormat("en-IN").format(d.estimated_price)}
+                        ₹
+                        {new Intl.NumberFormat("en-IN").format(
+                          Math.max(CUSTOM_BASE_PRICE, d.estimated_price || CUSTOM_BASE_PRICE),
+                        )}
+                        /soap
                       </div>
-                    )}
+                      <div className="text-[10px] text-[color:var(--muted-foreground)]">
+                        Min. {CUSTOM_MIN_QUANTITY} soaps
+                      </div>
+                    </div>
                   </div>
 
                   <div className="mt-4 space-y-3">
@@ -141,15 +149,15 @@ function SavedDesignsPage() {
                       onClick={async () => {
                         try {
                           if (isLocal) {
-                            localAddToCart(d);
+                            localAddToCart(d, CUSTOM_MIN_QUANTITY);
                           } else {
                             await addToCart.mutateAsync({
                               productId: null,
-                              quantity: 1,
+                              quantity: CUSTOM_MIN_QUANTITY,
                               customizationId: id,
                             });
                           }
-                          toast.success("Added to bag");
+                          toast.success(`Added ${CUSTOM_MIN_QUANTITY} custom soaps to bag`);
                         } catch (error) {
                           toast.error("Failed to add to bag");
                         }

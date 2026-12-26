@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "./useAuth";
 import { toast } from "sonner";
 import { productService } from "@/services/product.service";
+import { CUSTOM_BASE_PRICE } from "@/lib/customization";
 
 export const cartKeys = {
   all: ["cart"] as const,
@@ -90,17 +91,18 @@ export function useCart() {
             updated_at: new Date().toISOString(),
             product: mockProduct || undefined,
             customization: newItem.customizationId
-              ? { estimated_price: 480, preview_image: null }
+              ? { calculated_price: CUSTOM_BASE_PRICE, estimated_price: CUSTOM_BASE_PRICE, preview_image: null }
               : undefined,
           },
         ]);
       }
       return { previousCart };
     },
-    onError: (err, newItem, context) => {
+    onError: (err: any, _newItem, context) => {
       if (context?.previousCart) {
         queryClient.setQueryData(cartKeys.lists(user?.id), context.previousCart);
       }
+      toast.error(err?.message || "Could not add item to bag");
     },
     onSettled: (data, error) => {
       queryClient.invalidateQueries({ queryKey: cartKeys.lists(user?.id) });
@@ -124,10 +126,11 @@ export function useCart() {
       }
       return { previousCart };
     },
-    onError: (err, variables, context) => {
+    onError: (err: any, _variables, context) => {
       if (context?.previousCart) {
         queryClient.setQueryData(cartKeys.lists(user?.id), context.previousCart);
       }
+      toast.error(err?.message || "Could not update quantity");
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: cartKeys.lists(user?.id) });

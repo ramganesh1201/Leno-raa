@@ -26,11 +26,14 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SoapAcademyIndexRouteImport } from './routes/soap-academy.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AccountIndexRouteImport } from './routes/account.index'
+import { Route as SoapAcademySlugRouteImport } from './routes/soap-academy.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 import { Route as PaymentOrderIdRouteImport } from './routes/payment.$orderId'
 import { Route as OrderSuccessOrderIdRouteImport } from './routes/order-success.$orderId'
+import { Route as MyLearningCourseIdRouteImport } from './routes/my-learning.$courseId'
 import { Route as CollectionsSlugRouteImport } from './routes/collections.$slug'
 import { Route as AuthVerifyRouteImport } from './routes/auth.verify'
 import { Route as AuthSignupRouteImport } from './routes/auth.signup'
@@ -50,11 +53,15 @@ import { Route as AdminCollectionsRouteImport } from './routes/admin.collections
 import { Route as AdminCmsRouteImport } from './routes/admin.cms'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
+import { Route as AdminAcademyContentRouteImport } from './routes/admin.academy-content'
+import { Route as AdminAcademyRouteImport } from './routes/admin.academy'
 import { Route as AccountSettingsRouteImport } from './routes/account.settings'
 import { Route as AccountSavedDesignsRouteImport } from './routes/account.saved-designs'
 import { Route as AccountRecentlyViewedRouteImport } from './routes/account.recently-viewed'
 import { Route as AccountOrdersRouteImport } from './routes/account.orders'
+import { Route as AccountMyLearningRouteImport } from './routes/account.my-learning'
 import { Route as AccountAddressesRouteImport } from './routes/account.addresses'
+import { Route as SoapAcademyCheckoutOrderIdRouteImport } from './routes/soap-academy.checkout.$orderId'
 import { Route as AccountOrdersOrderIdRouteImport } from './routes/account.orders.$orderId'
 
 const WishlistRoute = WishlistRouteImport.update({
@@ -142,6 +149,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SoapAcademyIndexRoute = SoapAcademyIndexRouteImport.update({
+  id: '/soap-academy/',
+  path: '/soap-academy/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -151,6 +163,11 @@ const AccountIndexRoute = AccountIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AccountRoute,
+} as any)
+const SoapAcademySlugRoute = SoapAcademySlugRouteImport.update({
+  id: '/soap-academy/$slug',
+  path: '/soap-academy/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsSlugRoute = ProductsSlugRouteImport.update({
   id: '/products/$slug',
@@ -165,6 +182,11 @@ const PaymentOrderIdRoute = PaymentOrderIdRouteImport.update({
 const OrderSuccessOrderIdRoute = OrderSuccessOrderIdRouteImport.update({
   id: '/order-success/$orderId',
   path: '/order-success/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyLearningCourseIdRoute = MyLearningCourseIdRouteImport.update({
+  id: '/my-learning/$courseId',
+  path: '/my-learning/$courseId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CollectionsSlugRoute = CollectionsSlugRouteImport.update({
@@ -262,6 +284,16 @@ const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAcademyContentRoute = AdminAcademyContentRouteImport.update({
+  id: '/academy-content',
+  path: '/academy-content',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAcademyRoute = AdminAcademyRouteImport.update({
+  id: '/academy',
+  path: '/academy',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AccountSettingsRoute = AccountSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -282,11 +314,22 @@ const AccountOrdersRoute = AccountOrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => AccountRoute,
 } as any)
+const AccountMyLearningRoute = AccountMyLearningRouteImport.update({
+  id: '/my-learning',
+  path: '/my-learning',
+  getParentRoute: () => AccountRoute,
+} as any)
 const AccountAddressesRoute = AccountAddressesRouteImport.update({
   id: '/addresses',
   path: '/addresses',
   getParentRoute: () => AccountRoute,
 } as any)
+const SoapAcademyCheckoutOrderIdRoute =
+  SoapAcademyCheckoutOrderIdRouteImport.update({
+    id: '/soap-academy/checkout/$orderId',
+    path: '/soap-academy/checkout/$orderId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AccountOrdersOrderIdRoute = AccountOrdersOrderIdRouteImport.update({
   id: '/$orderId',
   path: '/$orderId',
@@ -312,10 +355,13 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/wishlist': typeof WishlistRoute
   '/account/addresses': typeof AccountAddressesRoute
+  '/account/my-learning': typeof AccountMyLearningRoute
   '/account/orders': typeof AccountOrdersRouteWithChildren
   '/account/recently-viewed': typeof AccountRecentlyViewedRoute
   '/account/saved-designs': typeof AccountSavedDesignsRoute
   '/account/settings': typeof AccountSettingsRoute
+  '/admin/academy': typeof AdminAcademyRoute
+  '/admin/academy-content': typeof AdminAcademyContentRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/cms': typeof AdminCmsRoute
@@ -335,12 +381,16 @@ export interface FileRoutesByFullPath {
   '/auth/signup': typeof AuthSignupRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/collections/$slug': typeof CollectionsSlugRoute
+  '/my-learning/$courseId': typeof MyLearningCourseIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/payment/$orderId': typeof PaymentOrderIdRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/soap-academy/$slug': typeof SoapAcademySlugRoute
   '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
+  '/soap-academy/': typeof SoapAcademyIndexRoute
   '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/soap-academy/checkout/$orderId': typeof SoapAcademyCheckoutOrderIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -359,10 +409,13 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/wishlist': typeof WishlistRoute
   '/account/addresses': typeof AccountAddressesRoute
+  '/account/my-learning': typeof AccountMyLearningRoute
   '/account/orders': typeof AccountOrdersRouteWithChildren
   '/account/recently-viewed': typeof AccountRecentlyViewedRoute
   '/account/saved-designs': typeof AccountSavedDesignsRoute
   '/account/settings': typeof AccountSettingsRoute
+  '/admin/academy': typeof AdminAcademyRoute
+  '/admin/academy-content': typeof AdminAcademyContentRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/cms': typeof AdminCmsRoute
@@ -382,12 +435,16 @@ export interface FileRoutesByTo {
   '/auth/signup': typeof AuthSignupRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/collections/$slug': typeof CollectionsSlugRoute
+  '/my-learning/$courseId': typeof MyLearningCourseIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/payment/$orderId': typeof PaymentOrderIdRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/soap-academy/$slug': typeof SoapAcademySlugRoute
   '/account': typeof AccountIndexRoute
   '/admin': typeof AdminIndexRoute
+  '/soap-academy': typeof SoapAcademyIndexRoute
   '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/soap-academy/checkout/$orderId': typeof SoapAcademyCheckoutOrderIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -409,10 +466,13 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/wishlist': typeof WishlistRoute
   '/account/addresses': typeof AccountAddressesRoute
+  '/account/my-learning': typeof AccountMyLearningRoute
   '/account/orders': typeof AccountOrdersRouteWithChildren
   '/account/recently-viewed': typeof AccountRecentlyViewedRoute
   '/account/saved-designs': typeof AccountSavedDesignsRoute
   '/account/settings': typeof AccountSettingsRoute
+  '/admin/academy': typeof AdminAcademyRoute
+  '/admin/academy-content': typeof AdminAcademyContentRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/cms': typeof AdminCmsRoute
@@ -432,12 +492,16 @@ export interface FileRoutesById {
   '/auth/signup': typeof AuthSignupRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/collections/$slug': typeof CollectionsSlugRoute
+  '/my-learning/$courseId': typeof MyLearningCourseIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/payment/$orderId': typeof PaymentOrderIdRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/soap-academy/$slug': typeof SoapAcademySlugRoute
   '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
+  '/soap-academy/': typeof SoapAcademyIndexRoute
   '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/soap-academy/checkout/$orderId': typeof SoapAcademyCheckoutOrderIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -460,10 +524,13 @@ export interface FileRouteTypes {
     | '/terms'
     | '/wishlist'
     | '/account/addresses'
+    | '/account/my-learning'
     | '/account/orders'
     | '/account/recently-viewed'
     | '/account/saved-designs'
     | '/account/settings'
+    | '/admin/academy'
+    | '/admin/academy-content'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/cms'
@@ -483,12 +550,16 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/verify'
     | '/collections/$slug'
+    | '/my-learning/$courseId'
     | '/order-success/$orderId'
     | '/payment/$orderId'
     | '/products/$slug'
+    | '/soap-academy/$slug'
     | '/account/'
     | '/admin/'
+    | '/soap-academy/'
     | '/account/orders/$orderId'
+    | '/soap-academy/checkout/$orderId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -507,10 +578,13 @@ export interface FileRouteTypes {
     | '/terms'
     | '/wishlist'
     | '/account/addresses'
+    | '/account/my-learning'
     | '/account/orders'
     | '/account/recently-viewed'
     | '/account/saved-designs'
     | '/account/settings'
+    | '/admin/academy'
+    | '/admin/academy-content'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/cms'
@@ -530,12 +604,16 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/verify'
     | '/collections/$slug'
+    | '/my-learning/$courseId'
     | '/order-success/$orderId'
     | '/payment/$orderId'
     | '/products/$slug'
+    | '/soap-academy/$slug'
     | '/account'
     | '/admin'
+    | '/soap-academy'
     | '/account/orders/$orderId'
+    | '/soap-academy/checkout/$orderId'
   id:
     | '__root__'
     | '/'
@@ -556,10 +634,13 @@ export interface FileRouteTypes {
     | '/terms'
     | '/wishlist'
     | '/account/addresses'
+    | '/account/my-learning'
     | '/account/orders'
     | '/account/recently-viewed'
     | '/account/saved-designs'
     | '/account/settings'
+    | '/admin/academy'
+    | '/admin/academy-content'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/cms'
@@ -579,12 +660,16 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/verify'
     | '/collections/$slug'
+    | '/my-learning/$courseId'
     | '/order-success/$orderId'
     | '/payment/$orderId'
     | '/products/$slug'
+    | '/soap-academy/$slug'
     | '/account/'
     | '/admin/'
+    | '/soap-academy/'
     | '/account/orders/$orderId'
+    | '/soap-academy/checkout/$orderId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -606,9 +691,13 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   WishlistRoute: typeof WishlistRoute
   CollectionsSlugRoute: typeof CollectionsSlugRoute
+  MyLearningCourseIdRoute: typeof MyLearningCourseIdRoute
   OrderSuccessOrderIdRoute: typeof OrderSuccessOrderIdRoute
   PaymentOrderIdRoute: typeof PaymentOrderIdRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
+  SoapAcademySlugRoute: typeof SoapAcademySlugRoute
+  SoapAcademyIndexRoute: typeof SoapAcademyIndexRoute
+  SoapAcademyCheckoutOrderIdRoute: typeof SoapAcademyCheckoutOrderIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -732,6 +821,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/soap-academy/': {
+      id: '/soap-academy/'
+      path: '/soap-academy'
+      fullPath: '/soap-academy/'
+      preLoaderRoute: typeof SoapAcademyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -745,6 +841,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/account/'
       preLoaderRoute: typeof AccountIndexRouteImport
       parentRoute: typeof AccountRoute
+    }
+    '/soap-academy/$slug': {
+      id: '/soap-academy/$slug'
+      path: '/soap-academy/$slug'
+      fullPath: '/soap-academy/$slug'
+      preLoaderRoute: typeof SoapAcademySlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/products/$slug': {
       id: '/products/$slug'
@@ -765,6 +868,13 @@ declare module '@tanstack/react-router' {
       path: '/order-success/$orderId'
       fullPath: '/order-success/$orderId'
       preLoaderRoute: typeof OrderSuccessOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-learning/$courseId': {
+      id: '/my-learning/$courseId'
+      path: '/my-learning/$courseId'
+      fullPath: '/my-learning/$courseId'
+      preLoaderRoute: typeof MyLearningCourseIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/collections/$slug': {
@@ -900,6 +1010,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAnalyticsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/academy-content': {
+      id: '/admin/academy-content'
+      path: '/academy-content'
+      fullPath: '/admin/academy-content'
+      preLoaderRoute: typeof AdminAcademyContentRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/academy': {
+      id: '/admin/academy'
+      path: '/academy'
+      fullPath: '/admin/academy'
+      preLoaderRoute: typeof AdminAcademyRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/account/settings': {
       id: '/account/settings'
       path: '/settings'
@@ -928,12 +1052,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountOrdersRouteImport
       parentRoute: typeof AccountRoute
     }
+    '/account/my-learning': {
+      id: '/account/my-learning'
+      path: '/my-learning'
+      fullPath: '/account/my-learning'
+      preLoaderRoute: typeof AccountMyLearningRouteImport
+      parentRoute: typeof AccountRoute
+    }
     '/account/addresses': {
       id: '/account/addresses'
       path: '/addresses'
       fullPath: '/account/addresses'
       preLoaderRoute: typeof AccountAddressesRouteImport
       parentRoute: typeof AccountRoute
+    }
+    '/soap-academy/checkout/$orderId': {
+      id: '/soap-academy/checkout/$orderId'
+      path: '/soap-academy/checkout/$orderId'
+      fullPath: '/soap-academy/checkout/$orderId'
+      preLoaderRoute: typeof SoapAcademyCheckoutOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/account/orders/$orderId': {
       id: '/account/orders/$orderId'
@@ -959,6 +1097,7 @@ const AccountOrdersRouteWithChildren = AccountOrdersRoute._addFileChildren(
 
 interface AccountRouteChildren {
   AccountAddressesRoute: typeof AccountAddressesRoute
+  AccountMyLearningRoute: typeof AccountMyLearningRoute
   AccountOrdersRoute: typeof AccountOrdersRouteWithChildren
   AccountRecentlyViewedRoute: typeof AccountRecentlyViewedRoute
   AccountSavedDesignsRoute: typeof AccountSavedDesignsRoute
@@ -968,6 +1107,7 @@ interface AccountRouteChildren {
 
 const AccountRouteChildren: AccountRouteChildren = {
   AccountAddressesRoute: AccountAddressesRoute,
+  AccountMyLearningRoute: AccountMyLearningRoute,
   AccountOrdersRoute: AccountOrdersRouteWithChildren,
   AccountRecentlyViewedRoute: AccountRecentlyViewedRoute,
   AccountSavedDesignsRoute: AccountSavedDesignsRoute,
@@ -979,6 +1119,8 @@ const AccountRouteWithChildren =
   AccountRoute._addFileChildren(AccountRouteChildren)
 
 interface AdminRouteChildren {
+  AdminAcademyRoute: typeof AdminAcademyRoute
+  AdminAcademyContentRoute: typeof AdminAcademyContentRoute
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminCmsRoute: typeof AdminCmsRoute
@@ -997,6 +1139,8 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAcademyRoute: AdminAcademyRoute,
+  AdminAcademyContentRoute: AdminAcademyContentRoute,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminCmsRoute: AdminCmsRoute,
@@ -1051,9 +1195,13 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   WishlistRoute: WishlistRoute,
   CollectionsSlugRoute: CollectionsSlugRoute,
+  MyLearningCourseIdRoute: MyLearningCourseIdRoute,
   OrderSuccessOrderIdRoute: OrderSuccessOrderIdRoute,
   PaymentOrderIdRoute: PaymentOrderIdRoute,
   ProductsSlugRoute: ProductsSlugRoute,
+  SoapAcademySlugRoute: SoapAcademySlugRoute,
+  SoapAcademyIndexRoute: SoapAcademyIndexRoute,
+  SoapAcademyCheckoutOrderIdRoute: SoapAcademyCheckoutOrderIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

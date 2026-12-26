@@ -2,8 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { useAdminOrders } from "@/hooks/useOrders";
-import { Search, Filter, XCircle, ExternalLink } from "lucide-react";
+import { Search, Filter, XCircle, ExternalLink, Printer } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { formatShippingCost } from "@/lib/shipping";
 
 export const Route = createFileRoute("/admin/orders")({
   component: AdminOrdersPage,
@@ -295,29 +296,38 @@ function AdminOrdersPage() {
               </button>
 
               <div className="p-8 md:p-10">
-                <div className="mb-8 border-b border-neutral-200 dark:border-neutral-800 pb-6">
-                  <div className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-1">
-                    Order Details
+                <div className="mb-8 border-b border-neutral-200 dark:border-neutral-800 pb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pr-10">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-1">
+                      Order Details
+                    </div>
+                    <h2 className="text-3xl font-bold">{selectedOrder.order_number}</h2>
+                    <div className="mt-4 flex gap-3">
+                      <span className="inline-flex px-3 py-1 rounded-full text-[10px] uppercase tracking-widest font-medium bg-neutral-200 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700">
+                        {selectedOrder.order_status}
+                      </span>
+                      <span
+                        className={`inline-flex px-3 py-1 rounded-full text-[10px] uppercase tracking-widest font-medium border ${
+                          selectedOrder.payment_status === "Verified"
+                            ? "bg-green-500/10 text-green-500 border-green-500/20"
+                            : selectedOrder.payment_status === "Rejected"
+                              ? "bg-red-500/10 text-red-500 border-red-500/20"
+                              : selectedOrder.payment_status === "Awaiting Verification"
+                                ? "bg-blue-500/10 text-blue-500 border-blue-500/20"
+                                : "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
+                        }`}
+                      >
+                        Payment: {selectedOrder.payment_status}
+                      </span>
+                    </div>
                   </div>
-                  <h2 className="text-3xl font-bold">{selectedOrder.order_number}</h2>
-                  <div className="mt-4 flex gap-3">
-                    <span className="inline-flex px-3 py-1 rounded-full text-[10px] uppercase tracking-widest font-medium bg-neutral-200 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700">
-                      {selectedOrder.order_status}
-                    </span>
-                    <span
-                      className={`inline-flex px-3 py-1 rounded-full text-[10px] uppercase tracking-widest font-medium border ${
-                        selectedOrder.payment_status === "Verified"
-                          ? "bg-green-500/10 text-green-500 border-green-500/20"
-                          : selectedOrder.payment_status === "Rejected"
-                            ? "bg-red-500/10 text-red-500 border-red-500/20"
-                            : selectedOrder.payment_status === "Awaiting Verification"
-                              ? "bg-blue-500/10 text-blue-500 border-blue-500/20"
-                              : "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
-                      }`}
-                    >
-                      Payment: {selectedOrder.payment_status}
-                    </span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="print:hidden inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 text-xs font-medium uppercase tracking-wider hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors self-start"
+                  >
+                    <Printer size={14} /> Print Invoice
+                  </button>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -367,6 +377,17 @@ function AdminOrdersPage() {
                               <div className="font-medium text-neutral-900 dark:text-white">
                                 {item.product?.name || "Custom Soap"}
                               </div>
+                              {!item.product && item.customization && (
+                                <div className="text-[11px] text-neutral-500 mt-0.5">
+                                  {[
+                                    item.customization.skin_type,
+                                    item.customization.core_active,
+                                    item.customization.fragrance,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </div>
+                              )}
                               <div className="text-xs text-neutral-500">
                                 Qty: {item.quantity} x ₹
                                 {new Intl.NumberFormat("en-IN").format(item.price)}
@@ -388,9 +409,17 @@ function AdminOrdersPage() {
                         <div className="flex justify-between text-neutral-500">
                           <span>Shipping</span>
                           <span>
-                            ₹{new Intl.NumberFormat("en-IN").format(selectedOrder.shipping_cost)}
+                            {formatShippingCost(selectedOrder.shipping_cost)}
                           </span>
                         </div>
+                        {selectedOrder.discount > 0 && (
+                          <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                            <span>Discount</span>
+                            <span>
+                              -₹{new Intl.NumberFormat("en-IN").format(selectedOrder.discount)}
+                            </span>
+                          </div>
+                        )}
                         <div className="flex justify-between font-medium text-lg pt-2 border-t border-neutral-200 dark:border-neutral-800 mt-2 text-neutral-900 dark:text-white">
                           <span>Total</span>
                           <span>₹{new Intl.NumberFormat("en-IN").format(selectedOrder.total)}</span>

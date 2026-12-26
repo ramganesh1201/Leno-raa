@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { CUSTOM_BASE_PRICE, calculateCustomUnitPrice } from "@/lib/customization";
 
 export interface CustomizationType {
   id: string;
@@ -51,11 +52,20 @@ export const customizationService = {
     } = await supabase.auth.getUser();
     if (!user) throw new Error("Must be logged in to save a design");
 
+    const authoritativeUnitPrice = Math.max(
+      CUSTOM_BASE_PRICE,
+      calculateCustomUnitPrice({
+        skinType: customization.skin_type,
+        coreActive: customization.core_active,
+        fragrance: customization.fragrance,
+      }),
+    );
+
     const dbItem = {
       ...customization,
       user_id: user.id,
       message: customization.engraving_text,
-      calculated_price: customization.estimated_price,
+      calculated_price: authoritativeUnitPrice,
     };
     delete (dbItem as any).engraving_text;
     delete (dbItem as any).estimated_price;
@@ -82,7 +92,9 @@ export const customizationService = {
 
     const dbUpdates = { ...updates } as any;
     if (updates.engraving_text !== undefined) dbUpdates.message = updates.engraving_text;
-    if (updates.estimated_price !== undefined) dbUpdates.calculated_price = updates.estimated_price;
+    if (updates.estimated_price !== undefined) {
+      dbUpdates.calculated_price = Math.max(CUSTOM_BASE_PRICE, updates.estimated_price);
+    }
     delete dbUpdates.engraving_text;
     delete dbUpdates.estimated_price;
 

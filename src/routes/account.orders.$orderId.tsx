@@ -5,8 +5,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { ordersService } from "@/services/orders.service";
 import { SplitText } from "@/components/immersive/SplitText";
 import { Reveal } from "@/components/immersive/Reveal";
-import { ArrowLeft, ExternalLink, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, ExternalLink, Image as ImageIcon, Printer } from "lucide-react";
 import { resolveImageUrl } from "@/lib/imageResolver";
+import { formatShippingCost } from "@/lib/shipping";
 
 export const Route = createFileRoute("/account/orders/$orderId")({
   component: OrderDetailsPage,
@@ -67,7 +68,14 @@ function OrderDetailsPage() {
             </div>
             <h1 className="text-display text-3xl">{order.order_number}</h1>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="print:hidden inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[color:var(--border)] text-xs uppercase tracking-widest hover:border-[color:var(--gold)] hover:text-[color:var(--gold)] transition-colors"
+            >
+              <Printer size={14} /> Invoice / PDF
+            </button>
             <div
               className={`inline-flex items-center px-3 py-1 rounded-full text-xs uppercase tracking-widest font-medium border ${
                 order.payment_status === "Verified"
@@ -215,7 +223,7 @@ function OrderDetailsPage() {
               <div className="flex justify-between">
                 <span>Shipping</span>
                 <span className="text-[color:var(--foreground)]">
-                  ₹{new Intl.NumberFormat("en-IN").format(order.shipping_cost)}
+                  {formatShippingCost(order.shipping_cost)}
                 </span>
               </div>
               {order.discount > 0 && (

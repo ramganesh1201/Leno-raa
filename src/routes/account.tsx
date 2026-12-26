@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { SplitText } from "@/components/immersive/SplitText";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, Package, MapPin, Heart, Sparkles, Clock, Settings } from "lucide-react";
+import { User, Package, GraduationCap, MapPin, Heart, Sparkles, Clock, Settings } from "lucide-react";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
@@ -64,6 +64,7 @@ export function AccountShell({
   const nav = [
     { to: "/account", label: "Profile", icon: User },
     { to: "/account/orders", label: "Orders", icon: Package },
+    { to: "/account/my-learning", label: "My Learning", icon: GraduationCap },
     { to: "/account/addresses", label: "Addresses", icon: MapPin },
     { to: "/wishlist", label: "Wishlist", icon: Heart },
     { to: "/account/saved-designs", label: "Saved Designs", icon: Sparkles },

@@ -562,7 +562,7 @@ INSERT INTO public.product_ingredients (product_id, name, is_key_ingredient) VAL
 
 -- Site Settings
 INSERT INTO public.site_settings (merchant_name, upi_id, upi_qr_url, support_phone, support_email, shipping_charge, free_shipping_threshold) VALUES
-('Lenoraa Artisan Soaps', 'merchant@placeholder.upi', 'https://images.unsplash.com/photo-1547484451-b84499d3ba69', '+91 98765 43210', 'support@lenoraa.com', 50.00, 1500.00);
+('Lenoraa Artisan Soaps', 'merchant@placeholder.upi', 'https://images.unsplash.com/photo-1547484451-b84499d3ba69', '+91 XXXXX XXXXX', 'support@lenoraa.com', 50.00, 1500.00);
 
 -- Realtime Publication for specific tables
 BEGIN;

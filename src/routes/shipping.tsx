@@ -18,7 +18,7 @@ export const Route = createFileRoute("/shipping")({
 
 function ShippingPage() {
   return (
-    <LegalLayout title="Shipping Policy" updatedAt="October 24, 2024">
+    <LegalLayout title="Shipping Policy" updatedAt="December 26, 2026">
       <PolicySection title="1. Order Processing Time">
         <p>
           All our products are crafted with care and intention. Please allow 1 to 3 business days
@@ -52,8 +52,9 @@ function ShippingPage() {
           </li>
         </ul>
         <p>
-          Standard delivery fee is <strong>₹70</strong> for orders with a total amount of <strong>₹500 or below</strong>. 
-          We offer <strong>FREE standard shipping (₹0)</strong> on all orders with a subtotal <strong>above ₹500</strong>.
+          Standard delivery fee is <strong>₹70</strong> for orders with a subtotal below{" "}
+          <strong>₹1,000</strong>. We offer <strong>FREE standard shipping (₹0)</strong> on all
+          orders with a qualifying subtotal of <strong>₹1,000 or above</strong>.
         </p>
       </PolicySection>
 
@@ -72,7 +73,7 @@ function ShippingPage() {
           conditions, public holidays, or unforeseen logistical challenges may occasionally cause
           delays. If your order is significantly delayed beyond the estimated delivery date, please
           reach out to our support team at{" "}
-          <a href={`mailto:${businessConfig.supportEmail}`}>{businessConfig.supportEmail}</a> and we
+          <a href={`mailto:${businessConfig.email}`}>{businessConfig.email}</a> and we
           will assist you promptly.
         </p>
       </PolicySection>

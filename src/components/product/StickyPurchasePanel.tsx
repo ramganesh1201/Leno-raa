@@ -68,13 +68,13 @@ export function StickyPurchasePanel({
               </div>
               <button
                 onClick={onAdd}
-                className="flex-1 rounded-full border border-[color:var(--border)] bg-transparent px-2 py-3 md:px-6 md:py-3 text-[11px] md:text-xs uppercase tracking-widest transition hover:border-[color:var(--foreground)] md:flex-none whitespace-nowrap"
+                className="flex-1 rounded-xl border border-[color:var(--border)] bg-[color:var(--background)] px-4 py-3 text-xs font-medium uppercase tracking-[0.1em] transition-all duration-200 hover:border-[color:var(--gold)] hover:-translate-y-0.5 md:flex-none whitespace-nowrap"
               >
                 Add to Bag
               </button>
               <button
                 onClick={onBuyNow}
-                className="flex-1 rounded-full bg-[color:var(--gold)] px-2 py-3 md:px-8 md:py-3 text-[11px] md:text-xs uppercase tracking-widest text-white transition hover:bg-yellow-600 md:flex-none whitespace-nowrap shadow-lg md:shadow-none"
+                className="flex-1 rounded-xl bg-[color:var(--forest)] px-6 py-3 text-xs font-medium uppercase tracking-[0.1em] text-[color:var(--ivory)] shadow-sm transition-all duration-200 hover:shadow-md hover:brightness-110 hover:-translate-y-0.5 md:flex-none whitespace-nowrap"
               >
                 Buy Now
               </button>

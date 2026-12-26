@@ -1,6 +1,8 @@
 import { supabase } from "@/lib/supabase";
 import { productService } from "@/services/product.service";
 import { AsyncLock } from "@/lib/asyncLock";
+import { isRemovedProduct } from "@/lib/catalog";
+import { CUSTOM_MIN_QUANTITY, validateCustomOrderQuantity } from "@/lib/customization";
 
 const cartLock = new AsyncLock();
 export interface CartItemType {
@@ -36,7 +38,7 @@ export const cartService = {
       .order("created_at", { ascending: true });
 
     if (error) throw error;
-    return data as CartItemType[];
+    return (data as CartItemType[]).filter((item) => !isRemovedProduct(item.product));
   },
 
   async addToCart(
@@ -48,6 +50,33 @@ export const cartService = {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) throw new Error("User must be logged in to add to cart");
+
+    if (productId) {
+      const { data: productRow, error: prodError } = await supabase
+        .from("products")
+        .select("id, name, slug, status, price, stock")
+        .eq("id", productId)
+        .maybeSingle();
+
+      if (prodError || !productRow || isRemovedProduct(productRow)) {
+        throw new Error("This product is no longer available for purchase.");
+      }
+
+      if (!productRow.price || Number(productRow.price) <= 0) {
+        throw new Error("This product is coming soon and its price is not configured yet.");
+      }
+
+      if (typeof productRow.stock === "number" && productRow.stock <= 0) {
+        throw new Error("This product is currently out of stock.");
+      }
+    }
+
+    if (customizationId && !productId) {
+      const validation = validateCustomOrderQuantity(quantity);
+      if (!validation.valid) {
+        throw new Error(validation.error || `Minimum order quantity is ${CUSTOM_MIN_QUANTITY} soaps.`);
+      }
+    }
 
     const release = await cartLock.acquire();
     try {
@@ -130,6 +159,22 @@ export const cartService = {
     if (quantity <= 0) {
       return this.removeFromCart(cartItemId);
     }
+
+    const { data: existingItem } = await supabase
+      .from("cart_items")
+      .select("customization_id")
+      .eq("id", cartItemId)
+      .maybeSingle();
+
+    if (existingItem?.customization_id) {
+      const validation = validateCustomOrderQuantity(quantity);
+      if (!validation.valid) {
+        throw new Error(
+          validation.error || `Custom soap orders require at least ${CUSTOM_MIN_QUANTITY} soaps.`,
+        );
+      }
+    }
+
     const { data, error } = await supabase
       .from("cart_items")
       .update({ quantity })

@@ -115,31 +115,32 @@ function Index() {
             as="p"
             preset="paragraph"
             delay={0.8}
-            className="mt-8 max-w-lg text-lg leading-relaxed tracking-wide text-[color:var(--foreground)]/70 text-left"
+            className="mt-8 max-w-lg text-lg leading-relaxed tracking-wide text-[color:var(--foreground)]/75 text-left"
           >
-            Five botanical chapters. Eleven handcrafted soaps. A slow, cold-processed ritual for the
-            senses.
+            Handmade herbal cold-process soaps &amp; Ayurvedic skincare oils. Crafted in small
+            batches for your daily ritual.
           </Reveal>
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 0.4 }}
+            transition={{ duration: 0.7, delay: 0.3 }}
             className="flex flex-row flex-wrap gap-4 w-auto"
           >
+            <Link
+              to="/collections/$slug"
+              params={{ slug: "all" }}
+              className="btn-lux w-auto justify-center"
+            >
+              Shop Now
+            </Link>
 
-              <Link
-                to="/collections/$slug"
-                params={{ slug: "radiance" }}
-                className="btn-lux w-auto justify-center"
-              >
-                Enter the world
-              </Link>
-
-
-              <Link to="/customize" className="btn-ghost-lux w-auto justify-center">
-                Design your soap
-              </Link>
-
+            <Link
+              to="/collections/$slug"
+              params={{ slug: "oils" }}
+              className="btn-ghost-lux w-auto justify-center"
+            >
+              Explore Skincare Oils
+            </Link>
           </motion.div>
         </motion.div>
       </section>
@@ -169,9 +170,9 @@ function Index() {
             as="p"
             preset="paragraph"
             delay={0.5}
-            className="max-w-[280px] text-[16px] leading-relaxed tracking-wide text-[color:var(--foreground)]/70"
+            className="max-w-[300px] text-[15px] leading-relaxed tracking-wide text-[color:var(--foreground)]/75"
           >
-            Five botanical chapters. Eleven handcrafted soaps. A slow, cold-processed ritual.
+            Handmade herbal cold-process soaps &amp; Ayurvedic skincare oils.
           </Reveal>
         </div>
 
@@ -196,14 +197,14 @@ function Index() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full flex flex-col gap-4 relative z-10"
+          transition={{ duration: 0.8, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full flex flex-col gap-3 relative z-10"
         >
-          <Link to="/collections/$slug" params={{ slug: "radiance" }} className="btn-lux">
-            Enter the world
+          <Link to="/collections/$slug" params={{ slug: "all" }} className="btn-lux">
+            Shop Now
           </Link>
           <Link to="/customize" className="btn-ghost-lux">
-            Design your soap
+            Custom Soap Studio
           </Link>
         </motion.div>
       </section>
@@ -237,6 +238,29 @@ function Index() {
                       {featured.map((p, i) => (
                         <ProductCard key={p.slug} product={p} index={i} />
                       ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* CUSTOMIZATION PROMO */}
+                <section className="relative py-20">
+                  <div className="mx-auto max-w-[1200px] px-6 md:px-12">
+                    <div className="surface-glass rounded-3xl border border-[color:var(--gold)]/30 p-8 md:p-14 text-center shadow-sm">
+                      <div className="text-eyebrow text-[color:var(--gold)]">
+                        Custom Soap Studio
+                      </div>
+                      <h2 className="text-display mt-3 text-3xl md:text-4xl">
+                        Create your own personalized handmade soaps.
+                      </h2>
+                      <p className="mt-4 max-w-2xl mx-auto text-sm md:text-base text-[color:var(--muted-foreground)] leading-relaxed">
+                        Custom orders start at ₹140 per soap, with a minimum order of 10 soaps
+                        (starting at ₹1,400). Choose your skin type, core active, and fragrance.
+                      </p>
+                      <div className="mt-8 flex justify-center">
+                        <Link to="/customize" className="btn-lux">
+                          Customize Your Batch
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </section>

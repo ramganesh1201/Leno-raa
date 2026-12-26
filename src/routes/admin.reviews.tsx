@@ -140,7 +140,7 @@ function AdminReviewsPage() {
                       : "Anonymous (Guest)"}
                     {review.verified_purchase ? (
                       <span className="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full whitespace-nowrap font-medium flex items-center gap-1">
-                        ✓ Verified Purchase
+                        <BadgeCheck size={13} /> Verified Purchase
                       </span>
                     ) : (
                       <span className="bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300 text-xs px-2 py-0.5 rounded-full whitespace-nowrap font-medium">

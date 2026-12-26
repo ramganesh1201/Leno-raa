@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/hooks/useCart";
 import { useOrders } from "@/hooks/useOrders";
 import { useAuth } from "@/hooks/useAuth";
@@ -7,9 +7,15 @@ import { useAddresses } from "@/hooks/useAddresses";
 import { useTheme } from "@/lib/store";
 import { SplitText } from "@/components/immersive/SplitText";
 import { Reveal } from "@/components/immersive/Reveal";
-import { ArrowLeft, Check, Plus, Edit2 } from "lucide-react";
+import { ArrowLeft, Check, Plus, Edit2, Truck, CheckCircle2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { calculateDeliveryFee } from "@/lib/shipping";
+import {
+  calculateOrderTotals,
+  formatShippingCost,
+  getShippingMessage,
+  hasUnlockedFreeShipping,
+} from "@/lib/shipping";
+import { CUSTOM_BASE_PRICE } from "@/lib/customization";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -49,6 +55,7 @@ function CheckoutPage() {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitLockRef = useRef(false);
 
   useEffect(() => {
     setTheme("default");
@@ -81,13 +88,20 @@ function CheckoutPage() {
   const selectedAddress = addresses.find((a) => a.id === selectedAddressId) || null;
 
   const subtotal = cart.reduce((a, i) => {
-    const price = i.product?.price || i.customization?.calculated_price || 0;
+    const price =
+      i.product?.price ??
+      i.customization?.calculated_price ??
+      i.customization?.estimated_price ??
+      (i.customization ? CUSTOM_BASE_PRICE : 0);
     return a + price * i.quantity;
   }, 0);
 
   const cartQuantity = cart.reduce((a, i) => a + i.quantity, 0);
-  const shippingCost = calculateDeliveryFee(subtotal);
-  const total = subtotal + shippingCost;
+  const orderTotals = calculateOrderTotals(subtotal);
+  const shippingCost = orderTotals.shipping_cost;
+  const freeShippingUnlocked = hasUnlockedFreeShipping(subtotal);
+  const shippingMessage = getShippingMessage(subtotal);
+  const total = orderTotals.total;
 
   const validateFormData = () => {
     return !!(
@@ -139,7 +153,8 @@ function CheckoutPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (cart.length === 0) return;
+    if (cart.length === 0 || submitLockRef.current) return;
+    submitLockRef.current = true;
     setErrorMsg(null);
     setIsSubmitting(true);
 
@@ -164,7 +179,8 @@ function CheckoutPage() {
       } else {
         if (!validateFormData()) {
           setErrorMsg("Please fill in all required fields.");
-          setIsSubmitting(false);
+          submitLockRef.current = false;
+      setIsSubmitting(false);
           return;
         }
 
@@ -198,7 +214,8 @@ function CheckoutPage() {
           } catch (saveErr) {
             console.error("Failed to save address:", saveErr);
             setErrorMsg("Unable to save address. Please try again.");
-            setIsSubmitting(false);
+            submitLockRef.current = false;
+      setIsSubmitting(false);
             return;
           }
         }
@@ -211,10 +228,11 @@ function CheckoutPage() {
       });
 
       navigate({ to: `/payment/${order.id}` });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Order creation failed:", error);
-      setErrorMsg("Failed to create order. Please try again.");
+      setErrorMsg(error?.message || "Failed to create order. Please try again.");
     } finally {
+      submitLockRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -804,7 +822,11 @@ function CheckoutPage() {
               <div className="space-y-4 mb-6 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
                 {cart.map((item) => {
                   const product = item.product;
-                  const price = product?.price || item.customization?.calculated_price || 0;
+                  const price =
+                    product?.price ??
+                    item.customization?.calculated_price ??
+                    item.customization?.estimated_price ??
+                    (item.customization ? CUSTOM_BASE_PRICE : 0);
                   const name = product?.name || "Custom Design";
                   return (
                     <div
@@ -835,9 +857,24 @@ function CheckoutPage() {
                 <div className="flex justify-between">
                   <span>Shipping</span>
                   <span className="text-[color:var(--foreground)]">
-                    {shippingCost === 0 ? "FREE" : `₹${new Intl.NumberFormat("en-IN").format(shippingCost)}`}
+                    {formatShippingCost(shippingCost)}
                   </span>
                 </div>
+              </div>
+
+              <div
+                className={`mt-4 rounded-xl px-3 py-2.5 text-xs flex items-center gap-2 border ${
+                  freeShippingUnlocked
+                    ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-800 dark:text-emerald-300"
+                    : "bg-[color:var(--gold)]/8 border-[color:var(--gold)]/25 text-[color:var(--foreground)]"
+                }`}
+              >
+                {freeShippingUnlocked ? (
+                  <CheckCircle2 size={14} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+                ) : (
+                  <Truck size={14} className="shrink-0 text-[color:var(--gold)]" />
+                )}
+                <span className="tracking-normal">{shippingMessage}</span>
               </div>
 
               <div className="mt-6 flex justify-between items-end border-t border-[color:var(--border)] pt-6">

@@ -34,6 +34,7 @@ import {
   Home,
   Droplets,
   BookOpen,
+  GraduationCap,
   Leaf,
   Instagram,
   Facebook,
@@ -68,13 +69,18 @@ export function SiteHeader() {
   const [isSearchHovered, setIsSearchHovered] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [searchIndex, setSearchIndex] = useState(0);
   const [isProfileHovered, setIsProfileHovered] = useState(false);
-    const [isMobileCollectionsOpen, setIsMobileCollectionsOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearchQuery(searchQuery.trim()), 150);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const { data: products = [] } = useQuery({
     queryKey: ["products"],
@@ -83,17 +89,16 @@ export function SiteHeader() {
   });
 
   const searchResults = useMemo(() => {
-    return searchQuery
+    const q = debouncedSearchQuery.toLowerCase();
+    return q
       ? products.filter(
           (p) =>
-            p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            getProductCollections(p).some((c) =>
-              c.toLowerCase().includes(searchQuery.toLowerCase()),
-            ) ||
-            p.ingredients.some((i) => i.toLowerCase().includes(searchQuery.toLowerCase())),
+            p.name.toLowerCase().includes(q) ||
+            getProductCollections(p).some((c) => c.toLowerCase().includes(q)) ||
+            p.ingredients.some((i) => i.toLowerCase().includes(q)),
         )
       : [];
-  }, [searchQuery, products]);
+  }, [debouncedSearchQuery, products]);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -165,12 +170,24 @@ export function SiteHeader() {
   }, [isMobileSearchOpen]);
 
   return (
-    <header
+    <>
+      <div className="fixed top-0 inset-x-0 z-[51] bg-[color:var(--forest)] text-[color:var(--ivory)] text-[10px] md:text-[11px] uppercase tracking-[0.18em] py-2 px-4 text-center">
+        <span className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5">
+          <span>Free Shipping on Orders ₹1,000+</span>
+          <span className="opacity-40 hidden sm:inline">·</span>
+          <span className="hidden sm:inline">Custom Soaps from ₹140 (Min. 10)</span>
+          <span className="opacity-40 hidden md:inline">·</span>
+          <Link to="/products/$slug" params={{ slug: "suvarna-glow-oil" }} className="hidden md:inline underline underline-offset-4 hover:text-[color:var(--gold)] transition-colors">
+            New: Suvarna Glow Oil · ₹380
+          </Link>
+        </span>
+      </div>
+      <header
       ref={menuRef}
-      className={`fixed top-0 z-50 w-full transition-all duration-700 h-[60px] flex items-center md:h-auto md:block ${
+      className={`fixed top-[30px] z-50 w-full transition-all duration-500 h-[60px] flex items-center md:h-auto md:block ${
         scrolled
-          ? "bg-[color:var(--ivory)]/80 backdrop-blur-md shadow-sm border-b border-[color:var(--border)] py-0 md:py-3"
-          : "bg-transparent py-0 md:py-6"
+          ? "bg-[color:var(--ivory)]/90 backdrop-blur-md shadow-sm border-b border-[color:var(--border)] py-0 md:py-3"
+          : "bg-transparent py-0 md:py-5"
       }`}
     >
       {/* MOBILE NAVBAR */}
@@ -219,7 +236,7 @@ export function SiteHeader() {
       </div>
 
       {/* DESKTOP NAVBAR */}
-      <div className="mx-auto hidden md:flex w-full max-w-[1500px] items-center justify-between px-12 relative">
+      <div className="mx-auto hidden md:flex w-full max-w-[1500px] items-center justify-between px-6 lg:px-12 relative">
         <Link
           to="/"
           className="text-display text-2xl tracking-wide text-[color:var(--foreground)]"
@@ -227,31 +244,50 @@ export function SiteHeader() {
         >
           Lenoraa
         </Link>
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-6 lg:gap-8 md:flex">
           <Link
             to="/"
-            className={`text-sm font-medium tracking-wide transition hover:text-[color:var(--gold)] ${pathname === "/" ? "text-[color:var(--gold)] border-b border-[color:var(--gold)]" : "text-[color:var(--foreground)]/70"}`}
+            className={`text-sm font-medium tracking-wide transition hover:text-[color:var(--gold)] ${pathname === "/" ? "text-[color:var(--gold)] border-b border-[color:var(--gold)]" : "text-[color:var(--foreground)]/75"}`}
           >
             Home
           </Link>
+          <Link
+            to="/collections/$slug"
+            params={{ slug: "all" }}
+            className={`text-sm font-medium tracking-wide transition hover:text-[color:var(--gold)] ${pathname === "/collections/all" ? "text-[color:var(--gold)] border-b border-[color:var(--gold)]" : "text-[color:var(--foreground)]/75"}`}
+          >
+            Shop
+          </Link>
           <button
             onClick={() => setOpenMenu((m) => (m === "collections" ? null : "collections"))}
-            className={`text-sm font-medium tracking-wide transition hover:text-[color:var(--gold)] ${pathname.startsWith("/collections") ? "text-[color:var(--gold)] border-b border-[color:var(--gold)]" : "text-[color:var(--foreground)]/70"}`}
+            className={`text-sm font-medium tracking-wide transition hover:text-[color:var(--gold)] ${pathname.startsWith("/collections") && pathname !== "/collections/all" ? "text-[color:var(--gold)] border-b border-[color:var(--gold)]" : "text-[color:var(--foreground)]/75"}`}
             data-lux-hover
           >
-            Collections
+            Categories
           </button>
           <Link
             to="/customize"
-            className={`text-sm font-medium tracking-wide transition hover:text-[color:var(--gold)] ${pathname.startsWith("/customize") ? "text-[color:var(--gold)] border-b border-[color:var(--gold)]" : "text-[color:var(--foreground)]/70"}`}
+            className={`text-sm font-medium tracking-wide transition hover:text-[color:var(--gold)] ${pathname.startsWith("/customize") ? "text-[color:var(--gold)] border-b border-[color:var(--gold)]" : "text-[color:var(--foreground)]/75"}`}
           >
             Customize
           </Link>
           <Link
-            to="/story"
-            className={`text-sm font-medium tracking-wide transition hover:text-[color:var(--gold)] ${pathname.startsWith("/story") ? "text-[color:var(--gold)] border-b border-[color:var(--gold)]" : "text-[color:var(--foreground)]/70"}`}
+            to="/soap-academy"
+            className={`text-sm font-medium tracking-wide whitespace-nowrap transition hover:text-[color:var(--gold)] ${pathname.startsWith("/soap-academy") ? "text-[color:var(--gold)] border-b border-[color:var(--gold)]" : "text-[color:var(--foreground)]/75"}`}
           >
-            Story
+            Soap Academy
+          </Link>
+          <Link
+            to="/about"
+            className={`hidden lg:inline text-sm font-medium tracking-wide transition hover:text-[color:var(--gold)] ${pathname.startsWith("/about") ? "text-[color:var(--gold)] border-b border-[color:var(--gold)]" : "text-[color:var(--foreground)]/75"}`}
+          >
+            About
+          </Link>
+          <Link
+            to="/contact"
+            className={`hidden lg:inline text-sm font-medium tracking-wide transition hover:text-[color:var(--gold)] ${pathname.startsWith("/contact") ? "text-[color:var(--gold)] border-b border-[color:var(--gold)]" : "text-[color:var(--foreground)]/75"}`}
+          >
+            Contact
           </Link>
         </nav>
         <div className="flex items-center gap-4 relative">
@@ -439,10 +475,10 @@ export function SiteHeader() {
                 >
                   <div className="w-full text-[10px] uppercase tracking-[0.2em] text-[color:var(--foreground)] pl-5 pr-12 whitespace-nowrap overflow-hidden text-left">
                     {loading
-                      ? `👤 Loading...`
+                      ? "Loading..."
                       : user
-                        ? `👤 ${displayName || "Guest"}`
-                        : `👤 Sign In`}
+                        ? displayName || "Account"
+                        : "Sign In"}
                   </div>
                 </motion.div>
               )}
@@ -476,7 +512,7 @@ export function SiteHeader() {
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className="surface-menu absolute inset-x-6 top-full mt-4 rounded-md p-8 md:inset-x-12"
           >
-            <div className="grid gap-6 md:grid-cols-5">
+            <div className="grid gap-5 md:grid-cols-3 lg:grid-cols-6">
               {collections.map((c) => (
                 <Link
                   key={c.slug}
@@ -615,6 +651,7 @@ export function SiteHeader() {
                   {[
                     { to: "/account", label: "My Profile", icon: User },
                     { to: "/account/orders", label: "My Orders", icon: Package },
+                    { to: "/account/my-learning", label: "My Learning", icon: GraduationCap },
                     { to: "/account/addresses", label: "Addresses", icon: MapPin },
                     { to: "/wishlist", label: "Wishlist", icon: Heart },
                     { to: "/account/saved-designs", label: "Saved Designs", icon: Sparkles },
@@ -804,13 +841,14 @@ export function SiteHeader() {
 
       <MobileDrawer />
       </header>
+    </>
   );
 }
 
 export function SiteFooter() {
   return (
-    <footer className="relative mt-32 border-t border-[color:var(--border)] bg-[color:var(--cream)]/60 py-12 md:py-20">
-      <div className="mx-auto grid max-w-[1400px] gap-8 md:gap-16 px-6 md:grid-cols-4 md:px-12">
+    <footer className="relative mt-32 border-t border-[color:var(--border)] bg-[color:var(--cream)]/60 py-12 md:py-20 overflow-x-clip">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 px-6 lg:px-12">
         {/* Brand / Company */}
         <div className="mb-4 md:mb-0">
           <Reveal preset="subheading" className="text-display text-3xl mb-4">
@@ -839,6 +877,11 @@ export function SiteFooter() {
             <li>
               <Link to="/customize" className="transition hover:text-[color:var(--gold)]">
                 Customize
+              </Link>
+            </li>
+            <li>
+              <Link to="/soap-academy" className="transition hover:text-[color:var(--gold)]">
+                Soap Academy
               </Link>
             </li>
           </ul>
@@ -940,14 +983,14 @@ export function SiteFooter() {
           <Reveal preset="label" className="text-eyebrow mb-4 text-[color:var(--muted-foreground)]">
             Newsletter
           </Reveal>
-          <form onSubmit={(e) => e.preventDefault()} className="flex gap-2">
+          <form onSubmit={(e) => e.preventDefault()} className="flex gap-2 min-w-0">
             <input
               type="email"
               required
               placeholder="your@email"
-              className="flex-1 border border-[color:var(--border)] bg-transparent px-4 py-3 text-sm outline-none focus:border-[color:var(--gold)]"
+              className="flex-1 min-w-0 border border-[color:var(--border)] bg-transparent px-4 py-3 text-sm outline-none focus:border-[color:var(--gold)]"
             />
-            <button className="btn-lux !py-3 !px-5">Join</button>
+            <button className="btn-lux !py-3 !px-5 shrink-0">Join</button>
           </form>
         </div>
       </div>
@@ -1268,6 +1311,40 @@ export function MobileDrawer() {
                     </Link>
                   </motion.div>
 
+                  {/* Soap Academy */}
+                  <motion.div
+                    variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}
+                  >
+                    <Link
+                      to="/soap-academy"
+                      onClick={() => closeMobileMenu()}
+                      className="flex items-center gap-4 p-3 rounded-2xl transition-all active:scale-[0.98] active:bg-[color:var(--foreground)]/5 group relative overflow-hidden"
+                    >
+                      {pathname.startsWith("/soap-academy") && (
+                        <motion.div
+                          layoutId="activeNav"
+                          className="absolute left-0 top-1/4 bottom-1/4 w-1 bg-[color:var(--gold)] rounded-r-full"
+                        />
+                      )}
+                      <div className="w-10 h-10 rounded-full bg-[color:var(--cream)] border border-[color:var(--border)] flex items-center justify-center shrink-0 group-active:border-[color:var(--gold)]/30 transition-colors">
+                        <GraduationCap
+                          size={18}
+                          strokeWidth={1.5}
+                          className="text-[color:var(--foreground)] group-active:text-[color:var(--gold)]"
+                        />
+                      </div>
+                      <div className="flex flex-col flex-1">
+                        <span className="text-display text-2xl text-[color:var(--foreground)] group-active:text-[color:var(--gold)] transition-colors">
+                          Soap Academy
+                        </span>
+                      </div>
+                      <ArrowRight
+                        size={16}
+                        className="text-[color:var(--muted-foreground)] opacity-50 group-active:opacity-100 group-active:text-[color:var(--gold)] transition-all transform group-active:translate-x-1"
+                      />
+                    </Link>
+                  </motion.div>
+
                   {/* Story */}
                   <motion.div
                     variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}
@@ -1467,11 +1544,17 @@ export function MobileDrawer() {
                 transition={{ delay: 0.4 }}
                 className="py-4 px-6 border-t border-[color:var(--border)] bg-[color:var(--ivory)] flex items-center justify-between relative z-10 text-[9px] uppercase tracking-widest text-[color:var(--muted-foreground)]"
               >
-                <span>🌿 Natural</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Leaf size={12} strokeWidth={1.5} className="text-[color:var(--gold)]" /> Natural
+                </span>
                 <span className="w-1 h-1 rounded-full bg-[color:var(--border)]"></span>
-                <span>🧼 Cold Processed</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Droplets size={12} strokeWidth={1.5} className="text-[color:var(--gold)]" /> Cold Processed
+                </span>
                 <span className="w-1 h-1 rounded-full bg-[color:var(--border)]"></span>
-                <span>🇮🇳 India</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin size={12} strokeWidth={1.5} className="text-[color:var(--gold)]" /> India
+                </span>
               </motion.div>
             </motion.div>
           </>

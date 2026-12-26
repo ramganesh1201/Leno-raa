@@ -2,7 +2,7 @@ import { LuxuryEditorialCollections } from "@/components/home/LuxuryEditorialCol
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { generateMetadata } from "@/lib/seo/metadata";
 import { generateSchema } from "@/lib/seo/schema";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { getCollection } from "@/lib/catalog";
 import { productService } from "@/services/product.service";
 import { useShop, useTheme } from "@/lib/store";
@@ -24,8 +24,9 @@ import { CustomerReviews } from "@/components/product/CustomerReviews";
 import { StickyPurchasePanel } from "@/components/product/StickyPurchasePanel";
 import { ProductSkeleton } from "@/components/product/ProductSkeleton";
 import { ProductRecommendations } from "@/components/ProductRecommendations/ProductRecommendations";
-
 import { useReviews } from "@/hooks/useReviews";
+import { toast } from "sonner";
+import { Package, Droplets, Sparkles, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: async ({ params }) => {
@@ -35,8 +36,8 @@ export const Route = createFileRoute("/products/$slug")({
       getCollection(product.collection) ||
       ({
         id: "unknown",
-        slug: "unknown",
-        name: "Collection",
+        slug: product.collection || "all",
+        name: product.category || "Collection",
         description: "",
         benefits: [],
         ambience: "mist",
@@ -45,14 +46,14 @@ export const Route = createFileRoute("/products/$slug")({
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
-      return { meta: [{ title: "Product not found — Lenoraa" }] };
+      return { meta: [{ title: "Product not found — Leno-Raa" }] };
     }
     const { product, collection } = loaderData;
     return {
       meta: generateMetadata({
         title: `${product.name} — ${collection.name}`,
         description: product.description,
-        path: `/products/${product.id}`,
+        path: `/products/${product.slug}`,
         image: product.image,
         type: "product",
       }),
@@ -65,7 +66,7 @@ export const Route = createFileRoute("/products/$slug")({
               description: product.description,
               image: product.image,
               price: product.price,
-              url: `/products/${product.id}`,
+              url: `/products/${product.slug}`,
             }),
           ),
         },
@@ -73,8 +74,8 @@ export const Route = createFileRoute("/products/$slug")({
           type: "application/ld+json",
           children: JSON.stringify(
             generateSchema.breadcrumb([
-              { name: collection.name, url: `/collections/${collection.id}` },
-              { name: product.name, url: `/products/${product.id}` },
+              { name: collection.name, url: `/collections/${collection.slug}` },
+              { name: product.name, url: `/products/${product.slug}` },
             ]),
           ),
         },
@@ -84,10 +85,13 @@ export const Route = createFileRoute("/products/$slug")({
   component: ProductPage,
   pendingComponent: ProductSkeleton,
   notFoundComponent: () => (
-    <div className="pt-40 text-center">
+    <div className="pt-40 pb-32 text-center px-6">
       <h1 className="text-display text-4xl">Not in the atelier</h1>
-      <Link to="/" className="btn-lux mt-8">
-        Return home
+      <p className="mt-3 text-sm text-[color:var(--muted-foreground)]">
+        This product is unavailable or has been discontinued.
+      </p>
+      <Link to="/collections/$slug" params={{ slug: "all" }} className="btn-lux mt-8">
+        Browse All Products
       </Link>
     </div>
   ),
@@ -107,200 +111,191 @@ function ProductPage() {
 
   const { reviews } = useReviews(product.id);
   const reviewCount = reviews.length;
-  const averageRating = reviewCount > 0 
-    ? reviews.reduce((acc, r) => acc + r.rating, 0) / reviewCount 
-    : 0;
+  const averageRating =
+    reviewCount > 0 ? reviews.reduce((acc, r) => acc + r.rating, 0) / reviewCount : 0;
 
   const saved = user ? supabaseWishlist.some((w) => w.product_id === product.id) : localSaved;
+  const isOil = product.collection === "oils" || /oil/i.test(product.category || "");
+  const hasPrice = typeof product.price === "number" && product.price > 0;
+  const isOutOfStock = hasPrice && typeof product.stock === "number" && product.stock <= 0;
+  const canOrder = hasPrice && !isOutOfStock;
+  const unavailableLabel = !hasPrice ? "Price Coming Soon" : "Out of Stock";
+
+  const weightLabel = product.weight || (isOil ? "15 ml" : "90g");
+  const packagingLabel =
+    product.packaging ||
+    (isOil ? "Amber glass dropper bottle" : "Hand-wrapped protective packaging");
 
   useEffect(() => {
-    // We still update the global theme to maintain continuity for navigation
-    setTheme(collection.slug, product.ambience);
+    setTheme(collection.slug === "all" ? "default" : collection.slug, product.ambience);
     markRecentlyViewed(product.slug);
   }, [collection.slug, product.slug, product.ambience, setTheme, markRecentlyViewed]);
 
-  const handleAdd = () => {
+  const handleAdd = (qty: number = 1) => {
+    if (!canOrder) return;
     if (user) {
-      addToCart.mutate({ productId: product.id, quantity: 1 });
+      addToCart.mutate({ productId: product.id, quantity: qty });
     } else {
-      addToLocalCart(product.slug);
+      addToLocalCart(product.slug, qty);
+      toast.success(`Added ${qty} × ${product.name} to your bag`);
     }
   };
 
-  const handleBuyNow = () => {
+  const handleBuyNow = (qty: number = 1) => {
+    if (!canOrder) return;
     if (user) {
       addToCart.mutate(
-        { productId: product.id, quantity: 1 },
+        { productId: product.id, quantity: qty },
         { onSuccess: () => navigate({ to: "/cart" }) },
       );
     } else {
-      addToLocalCart(product.slug);
+      addToLocalCart(product.slug, qty);
       navigate({ to: "/cart" });
     }
   };
 
   const scrollToReviews = () => {
-    const el = document.getElementById("reviews");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
+    document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth" });
   };
 
   const hasImages = product.images && product.images.length > 0;
   const galleryImages = hasImages
-    ? product.images
+    ? product.images!
     : product.image
-      ? [product.image, collection.image, product.image]
-      : [collection.image, collection.image];
+      ? [product.image]
+      : [];
+
+  const howToUseSteps =
+    product.howToUse && product.howToUse.length > 0
+      ? product.howToUse
+      : isOil
+        ? [
+            "Dispense a few drops using the glass dropper onto clean palms.",
+            "Warm lightly between hands and gently massage onto the desired area.",
+            "Perform a small patch test before regular use.",
+            "Store closed and away from direct sunlight.",
+          ]
+        : [
+            "Warm the bar between wet palms to create a soft lather.",
+            "Apply gently over skin with smooth circular motions.",
+            "Rinse thoroughly with clean water and pat dry.",
+            "Store on a well-draining dish between uses.",
+          ];
+
+  const featureItems =
+    product.features && product.features.length > 0
+      ? product.features
+      : isOil
+        ? [
+            "Herbal Ayurvedic skincare oil",
+            "Amber glass dropper bottle",
+            "Small-batch prepared by Leno-Raa",
+          ]
+        : [
+            "Handmade cold-process soap bar",
+            "Small-batch artisanal crafting",
+            "Carefully curated botanical formula",
+          ];
 
   const expandableItems = [
-    {
-      title: "Ingredients",
-      content:
-        "All our ingredients are sustainably sourced and cold-processed to preserve their natural potency. See the interactive ingredients section above for a detailed breakdown.",
-    },
     {
       title: "How to Use",
       content: (
         <ol className="list-decimal pl-4 space-y-2">
-          <li>Warm the bar between wet palms until fragrance rises.</li>
-          <li>Trace slow circles across the skin. Breathe.</li>
-          <li>Rinse in cool water. Pat dry. Notice.</li>
+          {howToUseSteps.map((step, i) => (
+            <li key={i}>{step}</li>
+          ))}
         </ol>
       ),
     },
     {
-      title: "Skin Type",
-      content: product.skinType
-        ? product.skinType
-        : `Ideal for all skin types, specifically formulated for the ${collection.name} experience. Dermatologically tested and safe for sensitive skin.`,
+      title: "Product Features",
+      content: (
+        <ul className="space-y-2">
+          {featureItems.map((feat, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <CheckCircle2 size={14} className="text-[color:var(--gold)] shrink-0 mt-0.5" />
+              <span>{feat}</span>
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      title: "Product Information & Packaging",
+      content: (
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div className="rounded-xl border border-[color:var(--border)] p-3">
+            <dt className="uppercase tracking-widest text-[color:var(--muted-foreground)]">Brand</dt>
+            <dd className="mt-1 font-medium text-[color:var(--foreground)]">Leno-Raa</dd>
+          </div>
+          <div className="rounded-xl border border-[color:var(--border)] p-3">
+            <dt className="uppercase tracking-widest text-[color:var(--muted-foreground)]">
+              Category
+            </dt>
+            <dd className="mt-1 font-medium text-[color:var(--foreground)]">
+              {product.category || (isOil ? "Herbal Ayurvedic Skincare Oil" : "Handmade Herbal Cold Process Soap")}
+            </dd>
+          </div>
+          <div className="rounded-xl border border-[color:var(--border)] p-3">
+            <dt className="uppercase tracking-widest text-[color:var(--muted-foreground)]">
+              Weight / Size
+            </dt>
+            <dd className="mt-1 font-medium text-[color:var(--foreground)]">{weightLabel}</dd>
+          </div>
+          <div className="rounded-xl border border-[color:var(--border)] p-3">
+            <dt className="uppercase tracking-widest text-[color:var(--muted-foreground)]">
+              Packaging
+            </dt>
+            <dd className="mt-1 font-medium text-[color:var(--foreground)]">{packagingLabel}</dd>
+          </div>
+        </dl>
+      ),
     },
     {
       title: "Shipping & Returns",
       content:
-        "Free standard shipping on all orders. Expedited shipping available at checkout. If you are not completely satisfied, we offer easy returns within 30 days of purchase.",
+        "Standard shipping is ₹70 on orders below ₹1,000 and FREE on orders of ₹1,000 or above. Returns and damaged-package replacements are handled in accordance with our Refund and Shipping Policies.",
     },
   ];
 
+  const MediaBlock = () =>
+    galleryImages.length > 0 ? (
+      <ProductGallery
+        images={galleryImages}
+        productName={product.name}
+        benefits={<FloatingBenefits product={product} />}
+      />
+    ) : (
+      <div className="aspect-[4/5] w-full rounded-[24px] border border-[color:var(--border)] bg-gradient-to-br from-[color:var(--cream)] via-[color:var(--ivory)] to-[color:var(--sand)]/40 flex flex-col items-center justify-center p-10 text-center shadow-sm">
+        {isOil ? (
+          <Droplets className="h-12 w-12 text-[color:var(--gold)]/70 mb-4" strokeWidth={1.3} />
+        ) : (
+          <Sparkles className="h-12 w-12 text-[color:var(--gold)]/70 mb-4" strokeWidth={1.3} />
+        )}
+        <div className="text-[11px] uppercase tracking-[0.28em] text-[color:var(--gold)]">
+          {product.category || "Leno-Raa"}
+        </div>
+        <div className="text-display text-3xl text-[color:var(--foreground)] mt-3">
+          {product.name}
+        </div>
+        <p className="mt-4 max-w-xs text-xs text-[color:var(--muted-foreground)] leading-relaxed">
+          Product photography can be uploaded directly from the Admin Dashboard product editor.
+        </p>
+      </div>
+    );
+
   return (
     <ProductEnvironment product={product} collectionImage={collection.image}>
-      <div className="relative pt-32 pb-24">
+      <div className="relative pt-28 md:pt-32 pb-16">
         <div className="mx-auto max-w-[1400px] px-6 md:px-12">
-          {/* Two Column Layout */}
-          {/* MOBILE LAYOUT */}
-          <div className="flex flex-col md:hidden w-full pb-[calc(100px+var(--safe-bottom,0px))]">
-            <Reveal preset="label" className="mb-4">
-              <Link
-                to="/collections/$slug"
-                params={{ slug: collection.slug }}
-                className="text-eyebrow text-[color:var(--muted-foreground)]"
-              >
-                ← {collection.name}
-              </Link>
-            </Reveal>
+          <div className="grid gap-10 lg:gap-16 lg:grid-cols-[48%_1fr]">
+            {/* Left Column: Gallery */}
+            <div className="w-full">{MediaBlock()}</div>
 
-            {/* 1. Gallery */}
-            <div className="w-auto -mx-2 mb-6 md:mx-0">
-              <ProductGallery
-                images={galleryImages}
-                productName={product.name}
-                benefits={<FloatingBenefits product={product} />}
-              />
-            </div>
-
-            {/* 2. Product Name */}
-            <SplitText
-              as="h1"
-              text={product.name}
-              delay={0.1}
-              className="text-display text-4xl leading-[1.1] mb-4"
-            />
-
-            {/* 3. Rating */}
-            <div className="mb-4">
-              <RatingStars rating={averageRating} count={reviewCount} onReviewsClick={scrollToReviews} />
-            </div>
-
-            {/* 4. Price */}
-            <div className="flex flex-col gap-1 border-b border-[color:var(--border)] pb-6 mb-6">
-              <div className="text-display text-[32px] text-[color:var(--foreground)] leading-none">
-                ₹{new Intl.NumberFormat("en-IN").format(product.price)}
-              </div>
-              <div className="text-[10px] uppercase tracking-[0.24em] text-[color:var(--muted-foreground)]">
-                90g · Cold-pressed
-              </div>
-            </div>
-
-            {/* 5. Ingredients */}
-            <div className="mb-8">
-              <Reveal
-                preset="label"
-                className="text-[11px] font-medium tracking-[0.2em] uppercase mb-4 text-[color:var(--gold)]"
-              >
-                Key Ingredients
-              </Reveal>
-              <InteractiveIngredients ingredients={product.ingredients} />
-            </div>
-
-            {/* 6. Description */}
-            <div className="mb-10">
-              <Reveal
-                as="p"
-                preset="subheading"
-                delay={0.2}
-                className="text-lg italic text-[color:var(--muted-foreground)] mb-3"
-              >
-                {product.tagline}
-              </Reveal>
-              <Reveal
-                as="p"
-                preset="paragraph"
-                delay={0.3}
-                className="text-sm leading-relaxed text-[color:var(--foreground)]/80"
-              >
-                {product.description}
-              </Reveal>
-            </div>
-
-            {/* 7. Customization & Actions */}
-            <div className="mb-10">
-              <ProductActions
-                onAdd={handleAdd}
-                isAdding={addToCart.isPending}
-                onSave={() => {
-                  if (user) {
-                    toggleSupabaseWishlist.mutate(product.id);
-                  } else {
-                    toggleLocalWishlist(product.slug);
-                  }
-                }}
-                isSaving={toggleSupabaseWishlist.isPending}
-                isSaved={saved}
-                onBuyNow={handleBuyNow}
-              />
-            </div>
-
-            <TrustBadges />
-
-            <div className="mt-8">
-              <ExpandableInfo items={expandableItems} />
-            </div>
-          </div>
-
-          {/* DESKTOP LAYOUT */}
-          <div className="hidden md:grid gap-16 lg:grid-cols-[48%_1fr]">
-            {/* Left Column: Gallery (Scrolling Cinematic) */}
-            <div className="w-full">
-              <ProductGallery
-                images={galleryImages}
-                productName={product.name}
-                benefits={<FloatingBenefits product={product} />}
-              />
-            </div>
-
-            {/* Right Column: Details (Sticky) */}
-            <div className="w-full lg:sticky lg:top-32 self-start pb-24">
-              <Reveal preset="label" className="mb-6">
+            {/* Right Column: Details */}
+            <div className="w-full lg:sticky lg:top-28 self-start pb-6">
+              <Reveal preset="label" className="mb-4 flex flex-wrap items-center gap-3">
                 <Link
                   to="/collections/$slug"
                   params={{ slug: collection.slug }}
@@ -308,43 +303,57 @@ function ProductPage() {
                 >
                   ← {collection.name}
                 </Link>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-widest font-medium border ${
+                    !hasPrice
+                      ? "bg-amber-500/10 text-amber-800 border-amber-500/20"
+                      : isOutOfStock
+                        ? "bg-red-500/10 text-red-700 border-red-500/20"
+                        : "bg-emerald-500/10 text-emerald-800 border-emerald-500/20"
+                  }`}
+                >
+                  {!hasPrice ? "Coming Soon" : isOutOfStock ? "Out of Stock" : "In Stock"}
+                </span>
               </Reveal>
 
-              <div className="mb-4">
-                <RatingStars rating={averageRating} count={reviewCount} onReviewsClick={scrollToReviews} />
+              <div className="text-[11px] uppercase tracking-[0.2em] text-[color:var(--gold)] mb-2">
+                {product.category || (isOil ? "Herbal Ayurvedic Skincare Oil" : "Handmade Herbal Cold Process Soap")}
               </div>
 
               <SplitText
                 as="h1"
                 text={product.name}
-                delay={0.1}
-                className="text-display text-4xl md:text-5xl lg:text-6xl leading-[0.95]"
+                delay={0.08}
+                className="text-display text-4xl md:text-5xl lg:text-6xl leading-[1.02]"
               />
 
-              <Reveal
-                as="p"
-                preset="subheading"
-                delay={0.2}
-                className="mt-6 text-xl italic text-[color:var(--muted-foreground)]"
-              >
-                {product.tagline}
-              </Reveal>
+              <div className="mt-4">
+                <RatingStars rating={averageRating} count={reviewCount} onReviewsClick={scrollToReviews} />
+              </div>
 
-              <Reveal
-                as="p"
-                preset="paragraph"
-                delay={0.3}
-                className="mt-8 text-base leading-relaxed text-[color:var(--muted-foreground)] max-w-[65ch]"
-              >
+              {product.tagline && (
+                <p className="mt-5 text-lg italic text-[color:var(--muted-foreground)]">
+                  {product.tagline}
+                </p>
+              )}
+
+              <p className="mt-4 text-sm md:text-base leading-relaxed text-[color:var(--muted-foreground)] max-w-[65ch]">
                 {product.description}
-              </Reveal>
+              </p>
 
-              <div className="mt-10 flex items-baseline gap-6 border-b border-[color:var(--border)] pb-10">
-                <div className="text-display text-4xl text-[color:var(--foreground)]">
-                  ₹{new Intl.NumberFormat("en-IN").format(product.price)}
-                </div>
-                <div className="text-xs uppercase tracking-[0.24em] text-[color:var(--muted-foreground)]">
-                  90g · Cold-pressed
+              <div className="mt-8 flex flex-wrap items-baseline gap-4 border-y border-[color:var(--border)] py-6">
+                {hasPrice ? (
+                  <div className="text-display text-4xl text-[color:var(--foreground)]">
+                    ₹{new Intl.NumberFormat("en-IN").format(product.price)}
+                  </div>
+                ) : (
+                  <div className="text-display text-2xl text-[color:var(--foreground)]">
+                    Price Coming Soon
+                  </div>
+                )}
+                <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[color:var(--muted-foreground)]">
+                  <Package size={14} className="text-[color:var(--gold)]" />
+                  <span>{weightLabel}</span>
                 </div>
               </div>
 
@@ -361,26 +370,62 @@ function ProductPage() {
                 isSaving={toggleSupabaseWishlist.isPending}
                 isSaved={saved}
                 onBuyNow={handleBuyNow}
+                canOrder={canOrder}
+                unavailableLabel={unavailableLabel}
               />
 
-              <TrustBadges />
-
-              <div className="mt-12">
-                <Reveal preset="label" className="text-eyebrow mb-6 text-[color:var(--gold)]">
-                  Key Ingredients
-                </Reveal>
-                <InteractiveIngredients ingredients={product.ingredients} />
-              </div>
-
-              <div className="mt-16">
+              <div className="mt-10">
                 <ExpandableInfo items={expandableItems} />
               </div>
             </div>
           </div>
+
+          {/* Below-the-fold Editorial Sections */}
+          <div className="mt-20 space-y-20">
+            {/* About This Product */}
+            <section className="rounded-3xl border border-[color:var(--border)] bg-[color:var(--card)]/70 p-6 md:p-12">
+              <div className="text-eyebrow text-[color:var(--gold)] mb-3">About This Product</div>
+              <h2 className="text-display text-3xl md:text-4xl">{product.name}</h2>
+              <p className="mt-4 max-w-3xl text-base leading-relaxed text-[color:var(--muted-foreground)]">
+                {product.description}
+              </p>
+              {product.notes && (
+                <p className="mt-4 text-sm italic text-[color:var(--foreground)]/80">
+                  Aroma & Notes: {product.notes}
+                </p>
+              )}
+            </section>
+
+            {/* Key Ingredients Showcase */}
+            <section id="ingredients">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                  <div className="text-eyebrow text-[color:var(--gold)] mb-2">
+                    Key Ingredients & Botanicals
+                  </div>
+                  <h2 className="text-display text-3xl md:text-4xl">
+                    What Goes Into This {isOil ? "Oil" : "Bar"}
+                  </h2>
+                </div>
+                {product.ingredients && product.ingredients.length > 0 && (
+                  <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--muted-foreground)]">
+                    {product.ingredients.length} Listed Ingredients
+                  </div>
+                )}
+              </div>
+              <InteractiveIngredients
+                ingredients={product.ingredients}
+                emptyMessage="Ingredient details for this product are ready to be added through the Admin Dashboard."
+              />
+            </section>
+
+            {/* Trust Badges */}
+            <TrustBadges />
+          </div>
         </div>
       </div>
 
-      <WhyThisSoap collection={collection.name} />
+      {!isOil && <WhyThisSoap collection={collection.name} />}
 
       <CustomerReviews productName={product.name} productId={product.id} />
 
@@ -390,15 +435,15 @@ function ProductPage() {
         <LuxuryEditorialCollections />
       </div>
 
-      {/* Sticky Purchase Panel */}
-      <StickyPurchasePanel
-        productName={product.name}
-        price={product.price}
-        onAdd={handleAdd}
-        onBuyNow={handleBuyNow}
-        image={product.image}
-      />
+      {canOrder && (
+        <StickyPurchasePanel
+          productName={product.name}
+          price={product.price}
+          onAdd={() => handleAdd(1)}
+          onBuyNow={() => handleBuyNow(1)}
+          image={product.image}
+        />
+      )}
     </ProductEnvironment>
   );
 }
-

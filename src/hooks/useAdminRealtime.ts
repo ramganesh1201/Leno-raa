@@ -24,6 +24,18 @@ export function useAdminRealtime() {
       .on("postgres_changes", { event: "*", schema: "public", table: "payment_proofs" }, () => {
         queryClient.invalidateQueries({ queryKey: ["admin"] });
       })
+      .on("postgres_changes", { event: "*", schema: "public", table: "course_orders" }, () => {
+        queryClient.invalidateQueries({ queryKey: ["admin", "academy"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "course_payments" }, () => {
+        queryClient.invalidateQueries({ queryKey: ["admin", "academy"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "course_entitlements" }, () => {
+        queryClient.invalidateQueries({ queryKey: ["admin", "academy"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "admin_notifications" }, () => {
+        queryClient.invalidateQueries({ queryKey: ["admin", "academy"] });
+      })
       .subscribe();
 
     return () => {
