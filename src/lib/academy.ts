@@ -51,6 +51,10 @@ export interface CourseLesson {
   is_preview: boolean;
   is_published: boolean;
   sort_order: number;
+  day_number?: number | null;
+  min_watch_percentage?: number;
+  require_sequential?: boolean;
+  is_unlocked?: boolean;
 }
 
 export interface CourseOrder {
@@ -107,10 +111,73 @@ export interface LessonProgress {
   module_id: string;
   lesson_id: string;
   last_position_seconds: number;
+  max_watched_seconds?: number;
+  verified_watch_percentage?: number;
   completed: boolean;
   completed_at?: string | null;
   last_accessed_at: string;
 }
+
+export interface CourseCertificate {
+  id: string;
+  certificate_code: string;
+  user_id: string;
+  course_id: string;
+  student_name: string;
+  course_title: string;
+  completion_date: string;
+  issued_at: string;
+  status: "valid" | "revoked";
+  revoked_at?: string | null;
+  revoked_by?: string | null;
+  revocation_reason?: string | null;
+  reissued_from_id?: string | null;
+}
+
+export interface PublicCertificateVerification {
+  found: boolean;
+  certificate_code?: string;
+  student_name?: string;
+  course_title?: string;
+  completion_date?: string;
+  issued_at?: string;
+  status?: "valid" | "revoked";
+  revoked_at?: string | null;
+}
+
+export interface AdminAuditLog {
+  id: string;
+  actor_id?: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: string;
+  before_state?: Record<string, any> | null;
+  after_state?: Record<string, any> | null;
+  reason?: string | null;
+  created_at: string;
+}
+
+export interface InventoryMovement {
+  id: string;
+  product_id: string;
+  actor_id?: string | null;
+  previous_stock: number;
+  new_stock: number;
+  delta: number;
+  movement_type: "restock" | "adjustment" | "sale" | "return" | "archive";
+  reason: string;
+  created_at: string;
+}
+
+export const SEVEN_DAY_VIDEO_CURRICULUM = [
+  { day: 1, title: "Day 1 — Introduction to Soap Making" },
+  { day: 2, title: "Day 2 — Ingredients and Their Functions" },
+  { day: 3, title: "Day 3 — Oils, Butters and Formulation" },
+  { day: 4, title: "Day 4 — Soap Making Process" },
+  { day: 5, title: "Day 5 — Colours, Fragrances and Additives" },
+  { day: 6, title: "Day 6 — Moulding, Cutting and Curing" },
+  { day: 7, title: "Day 7 — Final Practical Session and Review" },
+] as const;
 
 export interface AdminNotification {
   id: string;
