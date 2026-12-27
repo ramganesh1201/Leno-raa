@@ -55,6 +55,14 @@ export interface CourseLesson {
   min_watch_percentage?: number;
   require_sequential?: boolean;
   is_unlocked?: boolean;
+  video_provider?: "google_drive" | "cloudflare_stream" | "supabase_private";
+  provider_asset_id?: string | null;
+  provider_url?: string | null;
+  video_validation_status?: "unconfigured" | "pending" | "valid" | "warning" | "error";
+  video_validation_message?: string | null;
+  video_last_validated_at?: string | null;
+  video_metadata?: Record<string, any> | null;
+  updated_at?: string;
 }
 
 export interface CourseOrder {

@@ -29,6 +29,7 @@ import {
   Sun,
   GraduationCap,
   BookOpen,
+  Film,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
@@ -106,6 +107,7 @@ function AdminLayout() {
       title: "Academy",
       items: [
         { label: "Enrollments & Payments", to: "/admin/academy", icon: GraduationCap },
+        { label: "Video Management", to: "/admin/academy-videos", icon: Film },
         { label: "Course Content", to: "/admin/academy-content", icon: BookOpen },
       ],
     },

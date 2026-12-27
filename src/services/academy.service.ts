@@ -785,4 +785,93 @@ export const academyService = {
     if (error) throw new Error(error.message || "Private media upload failed.");
     return objectPath;
   },
+
+  async validateLessonVideo(params: {
+    provider: "google_drive" | "cloudflare_stream" | "supabase_private";
+    input: string;
+  }): Promise<{
+    valid: boolean;
+    status: "valid" | "warning" | "error";
+    assetId?: string;
+    embedUrl?: string;
+    durationSeconds?: number | null;
+    apiChecked?: boolean;
+    message: string;
+  }> {
+    const { data: sessionRes } = await supabase.auth.getSession();
+    const accessToken = sessionRes?.session?.access_token;
+    if (!accessToken) {
+      throw new Error("Admin session expired. Please sign in again.");
+    }
+
+    const res = await fetch("/api/academy/validate-video", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify(params),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error || "Video validation request failed.");
+    }
+    return data;
+  },
+
+  async updateLessonVideoConfig(
+    lessonId: string,
+    payload: {
+      title?: string;
+      description?: string;
+      video_provider: "google_drive" | "cloudflare_stream" | "supabase_private";
+      provider_asset_id: string | null;
+      provider_url: string | null;
+      duration_seconds?: number | null;
+      video_validation_status: "unconfigured" | "pending" | "valid" | "warning" | "error";
+      video_validation_message?: string | null;
+      is_published?: boolean;
+    },
+  ) {
+    // Intentionally does NOT touch lesson_progress so replacing a video preserves student history
+    const { data, error } = await sb
+      .from("course_lessons")
+      .update({
+        ...payload,
+        video_last_validated_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", lessonId)
+      .select()
+      .single();
+    if (error) throw error;
+    return data as CourseLesson;
+  },
+
+  async logPlaybackDiagnostic(params: {
+    courseId: string;
+    lessonId: string;
+    provider: string;
+    errorCode?: string;
+    errorMessage: string;
+  }) {
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      await sb.from("course_playback_diagnostics").insert({
+        user_id: user.id,
+        course_id: params.courseId,
+        lesson_id: params.lessonId,
+        provider: params.provider,
+        error_code: params.errorCode || null,
+        error_message: params.errorMessage.slice(0, 300),
+        user_agent: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 200) : null,
+      });
+    } catch {
+      // Never block playback if diagnostics table isn't migrated yet
+    }
+  },
 };

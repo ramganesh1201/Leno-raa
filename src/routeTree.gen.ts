@@ -36,6 +36,7 @@ import { Route as AccountSettingsRouteImport } from './routes/account.settings'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAcademyRouteImport } from './routes/admin.academy'
 import { Route as AdminAcademyContentRouteImport } from './routes/admin.academy-content'
+import { Route as AdminAcademyVideosRouteImport } from './routes/admin.academy-videos'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminCmsRouteImport } from './routes/admin.cms'
@@ -63,6 +64,7 @@ import { Route as SoapAcademyIndexRouteImport } from './routes/soap-academy.inde
 import { Route as SoapAcademySlugRouteImport } from './routes/soap-academy.$slug'
 import { Route as VerifyCertificateCertificateIdRouteImport } from './routes/verify-certificate.$certificateId'
 import { Route as AccountOrdersOrderIdRouteImport } from './routes/account.orders.$orderId'
+import { Route as ApiAcademyValidateVideoRouteImport } from './routes/api.academy.validate-video'
 import { Route as SoapAcademyCheckoutOrderIdRouteImport } from './routes/soap-academy.checkout.$orderId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -198,6 +200,11 @@ const AdminAcademyRoute = AdminAcademyRouteImport.update({
 const AdminAcademyContentRoute = AdminAcademyContentRouteImport.update({
   id: '/academy-content',
   path: '/academy-content',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAcademyVideosRoute = AdminAcademyVideosRouteImport.update({
+  id: '/academy-videos',
+  path: '/academy-videos',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
@@ -336,6 +343,11 @@ const AccountOrdersOrderIdRoute = AccountOrdersOrderIdRouteImport.update({
   path: '/$orderId',
   getParentRoute: () => AccountOrdersRoute,
 } as any)
+const ApiAcademyValidateVideoRoute = ApiAcademyValidateVideoRouteImport.update({
+  id: '/api/academy/validate-video',
+  path: '/api/academy/validate-video',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SoapAcademyCheckoutOrderIdRoute =
   SoapAcademyCheckoutOrderIdRouteImport.update({
     id: '/soap-academy/checkout/$orderId',
@@ -369,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/account/settings': typeof AccountSettingsRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/academy-content': typeof AdminAcademyContentRoute
+  '/admin/academy-videos': typeof AdminAcademyVideosRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/cms': typeof AdminCmsRoute
@@ -398,6 +411,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/soap-academy/': typeof SoapAcademyIndexRoute
   '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/api/academy/validate-video': typeof ApiAcademyValidateVideoRoute
   '/soap-academy/checkout/$orderId': typeof SoapAcademyCheckoutOrderIdRoute
 }
 export interface FileRoutesByTo {
@@ -424,6 +438,7 @@ export interface FileRoutesByTo {
   '/account/settings': typeof AccountSettingsRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/academy-content': typeof AdminAcademyContentRoute
+  '/admin/academy-videos': typeof AdminAcademyVideosRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/cms': typeof AdminCmsRoute
@@ -453,6 +468,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/soap-academy': typeof SoapAcademyIndexRoute
   '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/api/academy/validate-video': typeof ApiAcademyValidateVideoRoute
   '/soap-academy/checkout/$orderId': typeof SoapAcademyCheckoutOrderIdRoute
 }
 export interface FileRoutesById {
@@ -482,6 +498,7 @@ export interface FileRoutesById {
   '/account/settings': typeof AccountSettingsRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/academy-content': typeof AdminAcademyContentRoute
+  '/admin/academy-videos': typeof AdminAcademyVideosRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/cms': typeof AdminCmsRoute
@@ -511,6 +528,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/soap-academy/': typeof SoapAcademyIndexRoute
   '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/api/academy/validate-video': typeof ApiAcademyValidateVideoRoute
   '/soap-academy/checkout/$orderId': typeof SoapAcademyCheckoutOrderIdRoute
 }
 export interface FileRouteTypes {
@@ -541,6 +559,7 @@ export interface FileRouteTypes {
     | '/account/settings'
     | '/admin/academy'
     | '/admin/academy-content'
+    | '/admin/academy-videos'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/cms'
@@ -570,6 +589,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/soap-academy/'
     | '/account/orders/$orderId'
+    | '/api/academy/validate-video'
     | '/soap-academy/checkout/$orderId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -596,6 +616,7 @@ export interface FileRouteTypes {
     | '/account/settings'
     | '/admin/academy'
     | '/admin/academy-content'
+    | '/admin/academy-videos'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/cms'
@@ -625,6 +646,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/soap-academy'
     | '/account/orders/$orderId'
+    | '/api/academy/validate-video'
     | '/soap-academy/checkout/$orderId'
   id:
     | '__root__'
@@ -653,6 +675,7 @@ export interface FileRouteTypes {
     | '/account/settings'
     | '/admin/academy'
     | '/admin/academy-content'
+    | '/admin/academy-videos'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/cms'
@@ -682,6 +705,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/soap-academy/'
     | '/account/orders/$orderId'
+    | '/api/academy/validate-video'
     | '/soap-academy/checkout/$orderId'
   fileRoutesById: FileRoutesById
 }
@@ -711,6 +735,7 @@ export interface RootRouteChildren {
   SoapAcademySlugRoute: typeof SoapAcademySlugRoute
   VerifyCertificateCertificateIdRoute: typeof VerifyCertificateCertificateIdRoute
   SoapAcademyIndexRoute: typeof SoapAcademyIndexRoute
+  ApiAcademyValidateVideoRoute: typeof ApiAcademyValidateVideoRoute
   SoapAcademyCheckoutOrderIdRoute: typeof SoapAcademyCheckoutOrderIdRoute
 }
 
@@ -905,6 +930,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAcademyContentRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/academy-videos': {
+      id: '/admin/academy-videos'
+      path: '/academy-videos'
+      fullPath: '/admin/academy-videos'
+      preLoaderRoute: typeof AdminAcademyVideosRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/analytics': {
       id: '/admin/analytics'
       path: '/analytics'
@@ -1094,6 +1126,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountOrdersOrderIdRouteImport
       parentRoute: typeof AccountOrdersRoute
     }
+    '/api/academy/validate-video': {
+      id: '/api/academy/validate-video'
+      path: '/api/academy/validate-video'
+      fullPath: '/api/academy/validate-video'
+      preLoaderRoute: typeof ApiAcademyValidateVideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/soap-academy/checkout/$orderId': {
       id: '/soap-academy/checkout/$orderId'
       path: '/soap-academy/checkout/$orderId'
@@ -1142,6 +1181,7 @@ const AccountRouteWithChildren =
 interface AdminRouteChildren {
   AdminAcademyRoute: typeof AdminAcademyRoute
   AdminAcademyContentRoute: typeof AdminAcademyContentRoute
+  AdminAcademyVideosRoute: typeof AdminAcademyVideosRoute
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminCmsRoute: typeof AdminCmsRoute
@@ -1162,6 +1202,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAcademyRoute: AdminAcademyRoute,
   AdminAcademyContentRoute: AdminAcademyContentRoute,
+  AdminAcademyVideosRoute: AdminAcademyVideosRoute,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminCmsRoute: AdminCmsRoute,
@@ -1223,6 +1264,7 @@ const rootRouteChildren: RootRouteChildren = {
   SoapAcademySlugRoute: SoapAcademySlugRoute,
   VerifyCertificateCertificateIdRoute: VerifyCertificateCertificateIdRoute,
   SoapAcademyIndexRoute: SoapAcademyIndexRoute,
+  ApiAcademyValidateVideoRoute: ApiAcademyValidateVideoRoute,
   SoapAcademyCheckoutOrderIdRoute: SoapAcademyCheckoutOrderIdRoute,
 }
 export const routeTree = rootRouteImport

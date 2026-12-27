@@ -23,6 +23,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { academyKeys, useCourseLearning } from "@/hooks/useAcademy";
 import { academyService } from "@/services/academy.service";
 import { CertificateCard } from "@/components/academy/CertificateCard";
+import { LessonVideoPlayer } from "@/components/academy/LessonVideoPlayer";
 import {
   formatDurationSeconds,
   PROGRESS_SAVE_THROTTLE_MS,
@@ -113,9 +114,11 @@ function CourseLearningPlayerPage() {
   const nextLesson = activeIndex >= 0 && activeIndex < lessons.length - 1 ? lessons[activeIndex + 1] : null;
 
   // Never request signed URLs for locked lessons!
-  const targetStoragePath = activeUnlocked
-    ? activeLesson?.storage_path || (course?.course_type === "pdf" ? course.pdf_storage_path : null)
-    : null;
+  const targetStoragePath =
+    activeUnlocked &&
+    (activeLesson?.video_provider === "supabase_private" || course?.course_type === "pdf")
+      ? activeLesson?.storage_path || (course?.course_type === "pdf" ? course.pdf_storage_path : null)
+      : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -470,41 +473,26 @@ function CourseLearningPlayerPage() {
                     This lesson unlocks automatically once the previous day is verified complete.
                   </p>
                 </div>
-              ) : mediaLoading ? (
+              ) : isVideoCourse && activeLesson?.lesson_type === "video" ? (
+                <LessonVideoPlayer
+                  courseId={course.id}
+                  lesson={activeLesson}
+                  signedUrl={signedMediaUrl}
+                  signedLoading={mediaLoading}
+                  signedError={mediaError}
+                  onLoadedMetadata={(el) => {
+                    const saved = localProgressMap[activeLesson.id]?.last_position_seconds || 0;
+                    lastRecordedPosRef.current = saved;
+                    if (saved > 2 && saved < (el.duration || Infinity) - 2) {
+                      el.currentTime = saved;
+                    }
+                  }}
+                  onTimeUpdate={(pos) => sendPlaybackHeartbeat(activeLesson, pos)}
+                  onPauseOrEnd={(pos) => sendPlaybackHeartbeat(activeLesson, pos, true)}
+                />
+              ) : (!isVideoCourse || activeLesson?.lesson_type === "pdf") && mediaLoading ? (
                 <div className="aspect-video flex items-center justify-center bg-[color:var(--cream)]/50 text-xs uppercase tracking-[0.16em] text-[color:var(--muted-foreground)]">
-                  Authorizing private media stream...
-                </div>
-              ) : mediaError ? (
-                <div className="p-10 text-center space-y-3 bg-red-500/5">
-                  <AlertCircle size={30} className="mx-auto text-red-600" />
-                  <h3 className="font-semibold text-sm text-red-700">Playback Error</h3>
-                  <p className="text-xs text-red-700/90 max-w-md mx-auto">{mediaError}</p>
-                </div>
-              ) : isVideoCourse && activeLesson?.lesson_type === "video" && signedMediaUrl ? (
-                <div className="bg-black aspect-video">
-                  <video
-                    ref={videoRef}
-                    src={signedMediaUrl}
-                    controls
-                    controlsList="nodownload"
-                    onLoadedMetadata={handleVideoLoadedMetadata}
-                    onTimeUpdate={() =>
-                      videoRef.current &&
-                      activeLesson &&
-                      sendPlaybackHeartbeat(activeLesson, videoRef.current.currentTime)
-                    }
-                    onPause={() =>
-                      videoRef.current &&
-                      activeLesson &&
-                      sendPlaybackHeartbeat(activeLesson, videoRef.current.currentTime, true)
-                    }
-                    onEnded={() =>
-                      videoRef.current &&
-                      activeLesson &&
-                      sendPlaybackHeartbeat(activeLesson, videoRef.current.currentTime, true)
-                    }
-                    className="w-full h-full"
-                  />
+                  Authorizing private PDF document…
                 </div>
               ) : (!isVideoCourse || activeLesson?.lesson_type === "pdf") && signedMediaUrl ? (
                 <div>
