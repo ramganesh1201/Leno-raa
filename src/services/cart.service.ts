@@ -51,6 +51,7 @@ export const cartService = {
     } = await supabase.auth.getUser();
     if (!user) throw new Error("User must be logged in to add to cart");
 
+    let availableProductStock: number | null = null;
     if (productId) {
       const { data: productRow, error: prodError } = await supabase
         .from("products")
@@ -66,9 +67,11 @@ export const cartService = {
         throw new Error("This product is coming soon and its price is not configured yet.");
       }
 
-      if (typeof productRow.stock === "number" && productRow.stock <= 0) {
+      const realStock = typeof productRow.stock === "number" ? productRow.stock : 0;
+      if (realStock <= 0) {
         throw new Error("This product is currently out of stock.");
       }
+      availableProductStock = realStock;
     }
 
     if (customizationId && !productId) {
@@ -94,9 +97,13 @@ export const cartService = {
       if (fetchError && fetchError.code !== "PGRST116") throw fetchError;
 
       if (existing) {
+        const nextQty = existing.quantity + (quantity || 1);
+        if (availableProductStock !== null && nextQty > availableProductStock) {
+          throw new Error(`Only ${availableProductStock} unit(s) available in stock.`);
+        }
         const { error } = await supabase
           .from("cart_items")
-          .update({ quantity: existing.quantity + (quantity || 1) })
+          .update({ quantity: nextQty })
           .eq("id", existing.id);
 
         if (error) {
@@ -162,9 +169,24 @@ export const cartService = {
 
     const { data: existingItem } = await supabase
       .from("cart_items")
-      .select("customization_id")
+      .select("product_id, customization_id")
       .eq("id", cartItemId)
       .maybeSingle();
+
+    if (existingItem?.product_id) {
+      const { data: prodRow } = await supabase
+        .from("products")
+        .select("name, stock")
+        .eq("id", existingItem.product_id)
+        .maybeSingle();
+      const stock = typeof prodRow?.stock === "number" ? prodRow.stock : 0;
+      if (stock <= 0) {
+        throw new Error(`"${prodRow?.name || "This product"}" is currently out of stock.`);
+      }
+      if (quantity > stock) {
+        throw new Error(`Only ${stock} unit(s) of "${prodRow?.name || "this product"}" available in stock.`);
+      }
+    }
 
     if (existingItem?.customization_id) {
       const validation = validateCustomOrderQuantity(quantity);

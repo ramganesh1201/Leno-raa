@@ -83,7 +83,7 @@ export const ordersService = {
     const { data: cartItems, error: cartError } = await supabase
       .from("cart_items")
       .select(
-        "*, product:products(id, name, slug, price, status), customization:soap_customizations(id, calculated_price, skin_type, core_active, fragrance)",
+        "*, product:products(id, name, slug, price, stock, status), customization:soap_customizations(id, calculated_price, skin_type, core_active, fragrance)",
       )
       .eq("user_id", user.id);
 
@@ -116,6 +116,15 @@ export const ordersService = {
           throw new Error(`"${item.product.name}" does not have a confirmed selling price yet.`);
         }
         const qty = Math.max(1, Math.floor(Number(item.quantity) || 1));
+        const realStock = typeof item.product.stock === "number" ? item.product.stock : 0;
+        if (realStock <= 0) {
+          throw new Error(`"${item.product.name}" is currently out of stock and cannot be ordered.`);
+        }
+        if (qty > realStock) {
+          throw new Error(
+            `Only ${realStock} unit(s) of "${item.product.name}" are available in stock. Please adjust your cart.`,
+          );
+        }
         return { item, unitPrice, qty };
       }
 

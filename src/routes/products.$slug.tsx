@@ -19,7 +19,7 @@ import { ProductActions } from "@/components/product/ProductActions";
 import { TrustBadges } from "@/components/product/TrustBadges";
 import { InteractiveIngredients } from "@/components/product/InteractiveIngredients";
 import { ExpandableInfo } from "@/components/product/ExpandableInfo";
-import { WhyThisSoap } from "@/components/product/WhyThisSoap";
+import { CategoryProductDetails, detectProductCategory } from "@/components/product/CategoryProductDetails";
 import { CustomerReviews } from "@/components/product/CustomerReviews";
 import { StickyPurchasePanel } from "@/components/product/StickyPurchasePanel";
 import { ProductSkeleton } from "@/components/product/ProductSkeleton";
@@ -115,10 +115,9 @@ function ProductPage() {
     reviewCount > 0 ? reviews.reduce((acc, r) => acc + r.rating, 0) / reviewCount : 0;
 
   const saved = user ? supabaseWishlist.some((w) => w.product_id === product.id) : localSaved;
-  const isOil = product.collection === "oils" || /oil/i.test(product.category || "");
-  const isAloeGel =
-    product.slug.toLowerCase().trim() === "aloe-vera gel" ||
-    product.id === "5175244d-6a5f-4e55-bc36-8d4f3f4e4ae2";
+  const presentationCategory = detectProductCategory(product);
+  const isOil = presentationCategory === "oil";
+  const isAloeGel = presentationCategory === "gel";
   const hasPrice = typeof product.price === "number" && product.price > 0;
   const isOutOfStock = hasPrice && typeof product.stock === "number" && product.stock <= 0;
   const canOrder = hasPrice && !isOutOfStock;
@@ -127,7 +126,11 @@ function ProductPage() {
   const weightLabel = product.weight || (isOil ? "15 ml" : isAloeGel ? "80 gm" : "90g");
   const packagingLabel =
     product.packaging ||
-    (isOil ? "Amber glass dropper bottle" : "Hand-wrapped protective packaging");
+    (isOil
+      ? "Amber glass dropper bottle"
+      : isAloeGel
+        ? "Sealed protective gel container"
+        : "Hand-wrapped protective packaging");
 
   useEffect(() => {
     setTheme(collection.slug === "all" ? "default" : collection.slug, product.ambience);
@@ -178,12 +181,19 @@ function ProductPage() {
             "Perform a small patch test before regular use.",
             "Store closed and away from direct sunlight.",
           ]
-        : [
-            "Warm the bar between wet palms to create a soft lather.",
-            "Apply gently over skin with smooth circular motions.",
-            "Rinse thoroughly with clean water and pat dry.",
-            "Store on a well-draining dish between uses.",
-          ];
+        : isAloeGel
+          ? [
+              "Cleanse the skin gently and pat dry before application.",
+              "Apply a small amount of gel evenly over the desired area.",
+              "Allow to absorb naturally; avoid direct eye contact.",
+              "Close tightly and store in a cool, dry place.",
+            ]
+          : [
+              "Warm the bar between wet palms to create a soft lather.",
+              "Apply gently over skin with smooth circular motions.",
+              "Rinse thoroughly with clean water and pat dry.",
+              "Store on a well-draining dish between uses.",
+            ];
 
   const featureItems =
     product.features && product.features.length > 0
@@ -194,11 +204,17 @@ function ProductPage() {
             "Amber glass dropper bottle",
             "Small-batch prepared by Leno-Raa",
           ]
-        : [
-            "Handmade cold-process soap bar",
-            "Small-batch artisanal crafting",
-            "Carefully curated botanical formula",
-          ];
+        : isAloeGel
+          ? [
+              "Lightweight topical aloe vera gel",
+              "Net quantity: 80 gm",
+              "Suitable for all skin types",
+            ]
+          : [
+              "Handmade cold-process soap bar",
+              "Small-batch artisanal crafting",
+              "Carefully curated botanical formula",
+            ];
 
   const expandableItems = [
     {
@@ -407,7 +423,7 @@ function ProductPage() {
                     Key Ingredients & Botanicals
                   </div>
                   <h2 className="text-display text-3xl md:text-4xl">
-                    What Goes Into This {isOil ? "Oil" : "Bar"}
+                    What Goes Into This {isOil ? "Oil" : isAloeGel ? "Gel" : "Bar"}
                   </h2>
                 </div>
                 {product.ingredients && product.ingredients.length > 0 && (
@@ -428,7 +444,11 @@ function ProductPage() {
         </div>
       </div>
 
-      {!isOil && !isAloeGel && <WhyThisSoap collection={collection.name} />}
+      <CategoryProductDetails
+        product={product}
+        collectionName={collection.name}
+        weightLabel={weightLabel}
+      />
 
       <CustomerReviews productName={product.name} productId={product.id} />
 
