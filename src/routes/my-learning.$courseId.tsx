@@ -24,6 +24,7 @@ import { academyKeys, useCourseLearning } from "@/hooks/useAcademy";
 import { academyService } from "@/services/academy.service";
 import { CertificateCard } from "@/components/academy/CertificateCard";
 import { LessonVideoPlayer } from "@/components/academy/LessonVideoPlayer";
+import { SecurePdfViewer } from "@/components/academy/SecurePdfViewer";
 import {
   formatDurationSeconds,
   PROGRESS_SAVE_THROTTLE_MS,
@@ -61,11 +62,12 @@ function CourseLearningPlayerPage() {
   const lastRecordedPosRef = useRef<number>(0);
 
   const course = data?.course;
-  const modules = data?.modules || [];
-  const lessons = data?.lessons || [];
-  const serverProgress = data?.progress || [];
+  const modules = useMemo(() => data?.modules ?? [], [data?.modules]);
+  const lessons = useMemo(() => data?.lessons ?? [], [data?.lessons]);
+  const serverProgress = useMemo(() => data?.progress ?? [], [data?.progress]);
 
   useEffect(() => {
+    if (serverProgress.length === 0) return;
     const map: Record<string, LessonProgress> = {};
     serverProgress.forEach((p) => {
       map[p.lesson_id] = p;
@@ -477,9 +479,6 @@ function CourseLearningPlayerPage() {
                 <LessonVideoPlayer
                   courseId={course.id}
                   lesson={activeLesson}
-                  signedUrl={signedMediaUrl}
-                  signedLoading={mediaLoading}
-                  signedError={mediaError}
                   onLoadedMetadata={(el) => {
                     const saved = localProgressMap[activeLesson.id]?.last_position_seconds || 0;
                     lastRecordedPosRef.current = saved;
@@ -490,33 +489,12 @@ function CourseLearningPlayerPage() {
                   onTimeUpdate={(pos) => sendPlaybackHeartbeat(activeLesson, pos)}
                   onPauseOrEnd={(pos) => sendPlaybackHeartbeat(activeLesson, pos, true)}
                 />
-              ) : (!isVideoCourse || activeLesson?.lesson_type === "pdf") && mediaLoading ? (
-                <div className="aspect-video flex items-center justify-center bg-[color:var(--cream)]/50 text-xs uppercase tracking-[0.16em] text-[color:var(--muted-foreground)]">
-                  Authorizing private PDF document…
-                </div>
-              ) : (!isVideoCourse || activeLesson?.lesson_type === "pdf") && signedMediaUrl ? (
-                <div>
-                  <div className="px-6 py-4 bg-[color:var(--cream)]/50 border-b border-[color:var(--border)] flex flex-wrap items-center justify-between gap-3">
-                    <div className="inline-flex items-center gap-2 text-sm font-medium">
-                      <FileText size={16} className="text-[color:var(--gold)]" />
-                      {activeLesson?.title || course.title}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleAuthorizedDownload(targetStoragePath!, `${course.slug}.pdf`)
-                      }
-                      className="btn-lux !py-2 !px-4"
-                    >
-                      <Download size={14} /> Download PDF
-                    </button>
-                  </div>
-                  <iframe
-                    src={signedMediaUrl}
-                    title={activeLesson?.title || course.title}
-                    className="w-full h-[65vh] min-h-[480px] border-0 bg-neutral-100"
-                  />
-                </div>
+              ) : !isVideoCourse || activeLesson?.lesson_type === "pdf" ? (
+                <SecurePdfViewer
+                  courseId={course.id}
+                  lessonId={activeLesson?.lesson_type === "pdf" ? activeLesson.id : null}
+                  title={activeLesson?.title || course.title}
+                />
               ) : (
                 <div className="p-12 sm:p-16 text-center space-y-4 bg-[color:var(--cream)]/30">
                   <GraduationCap

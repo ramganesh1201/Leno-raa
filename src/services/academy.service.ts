@@ -791,11 +791,12 @@ export const academyService = {
     input: string;
   }): Promise<{
     valid: boolean;
-    status: "valid" | "warning" | "error";
+    verified: boolean;
+    status: "valid" | "warning" | "unverified" | "error";
     assetId?: string;
     embedUrl?: string;
     durationSeconds?: number | null;
-    apiChecked?: boolean;
+    apiChecked: boolean;
     message: string;
   }> {
     const { data: sessionRes } = await supabase.auth.getSession();
@@ -813,9 +814,41 @@ export const academyService = {
       body: JSON.stringify(params),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data?.error || "Video validation request failed.");
+      throw new Error(data?.error || `Video validation endpoint returned HTTP ${res.status}.`);
+    }
+    return data;
+  },
+
+  async requestPlaybackToken(params: {
+    courseId: string;
+    lessonId: string;
+  }): Promise<{
+    provider: "google_drive" | "cloudflare_stream" | "supabase_private";
+    playbackUrl: string;
+    expiresAt: string | null;
+    downloadPrevention: "signed_token" | "signed_url" | "limited";
+    warning?: string;
+  }> {
+    const { data: sessionRes } = await supabase.auth.getSession();
+    const accessToken = sessionRes?.session?.access_token;
+    if (!accessToken) {
+      throw new Error("Please sign in to watch this lesson.");
+    }
+
+    const res = await fetch("/api/academy/playback-token", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify(params),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error || `Playback authorization failed (HTTP ${res.status}).`);
     }
     return data;
   },
@@ -829,23 +862,30 @@ export const academyService = {
       provider_asset_id: string | null;
       provider_url: string | null;
       duration_seconds?: number | null;
-      video_validation_status: "unconfigured" | "pending" | "valid" | "warning" | "error";
+      video_validation_status: "unconfigured" | "pending" | "unverified" | "valid" | "warning" | "error";
       video_validation_message?: string | null;
+      apiChecked?: boolean;
       is_published?: boolean;
     },
   ) {
     // Intentionally does NOT touch lesson_progress so replacing a video preserves student history
+    const { apiChecked, ...dbFields } = payload;
+    const updateBody: Record<string, any> = {
+      ...dbFields,
+      updated_at: new Date().toISOString(),
+    };
+    // Only stamp video_last_validated_at when a live server API check actually ran!
+    if (apiChecked) {
+      updateBody.video_last_validated_at = new Date().toISOString();
+    }
+
     const { data, error } = await sb
       .from("course_lessons")
-      .update({
-        ...payload,
-        video_last_validated_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
+      .update(updateBody)
       .eq("id", lessonId)
       .select()
       .single();
-    if (error) throw error;
+    if (error) throw new Error(error.message || "Failed to save lesson video configuration.");
     return data as CourseLesson;
   },
 

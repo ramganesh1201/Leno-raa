@@ -64,6 +64,8 @@ import { Route as SoapAcademyIndexRouteImport } from './routes/soap-academy.inde
 import { Route as SoapAcademySlugRouteImport } from './routes/soap-academy.$slug'
 import { Route as VerifyCertificateCertificateIdRouteImport } from './routes/verify-certificate.$certificateId'
 import { Route as AccountOrdersOrderIdRouteImport } from './routes/account.orders.$orderId'
+import { Route as ApiAcademyPdfStreamRouteImport } from './routes/api.academy.pdf-stream'
+import { Route as ApiAcademyPlaybackTokenRouteImport } from './routes/api.academy.playback-token'
 import { Route as ApiAcademyValidateVideoRouteImport } from './routes/api.academy.validate-video'
 import { Route as SoapAcademyCheckoutOrderIdRouteImport } from './routes/soap-academy.checkout.$orderId'
 
@@ -343,6 +345,16 @@ const AccountOrdersOrderIdRoute = AccountOrdersOrderIdRouteImport.update({
   path: '/$orderId',
   getParentRoute: () => AccountOrdersRoute,
 } as any)
+const ApiAcademyPdfStreamRoute = ApiAcademyPdfStreamRouteImport.update({
+  id: '/api/academy/pdf-stream',
+  path: '/api/academy/pdf-stream',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAcademyPlaybackTokenRoute = ApiAcademyPlaybackTokenRouteImport.update({
+  id: '/api/academy/playback-token',
+  path: '/api/academy/playback-token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAcademyValidateVideoRoute = ApiAcademyValidateVideoRouteImport.update({
   id: '/api/academy/validate-video',
   path: '/api/academy/validate-video',
@@ -411,6 +423,8 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/soap-academy/': typeof SoapAcademyIndexRoute
   '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/api/academy/pdf-stream': typeof ApiAcademyPdfStreamRoute
+  '/api/academy/playback-token': typeof ApiAcademyPlaybackTokenRoute
   '/api/academy/validate-video': typeof ApiAcademyValidateVideoRoute
   '/soap-academy/checkout/$orderId': typeof SoapAcademyCheckoutOrderIdRoute
 }
@@ -468,6 +482,8 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/soap-academy': typeof SoapAcademyIndexRoute
   '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/api/academy/pdf-stream': typeof ApiAcademyPdfStreamRoute
+  '/api/academy/playback-token': typeof ApiAcademyPlaybackTokenRoute
   '/api/academy/validate-video': typeof ApiAcademyValidateVideoRoute
   '/soap-academy/checkout/$orderId': typeof SoapAcademyCheckoutOrderIdRoute
 }
@@ -528,6 +544,8 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/soap-academy/': typeof SoapAcademyIndexRoute
   '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/api/academy/pdf-stream': typeof ApiAcademyPdfStreamRoute
+  '/api/academy/playback-token': typeof ApiAcademyPlaybackTokenRoute
   '/api/academy/validate-video': typeof ApiAcademyValidateVideoRoute
   '/soap-academy/checkout/$orderId': typeof SoapAcademyCheckoutOrderIdRoute
 }
@@ -589,6 +607,8 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/soap-academy/'
     | '/account/orders/$orderId'
+    | '/api/academy/pdf-stream'
+    | '/api/academy/playback-token'
     | '/api/academy/validate-video'
     | '/soap-academy/checkout/$orderId'
   fileRoutesByTo: FileRoutesByTo
@@ -646,6 +666,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/soap-academy'
     | '/account/orders/$orderId'
+    | '/api/academy/pdf-stream'
+    | '/api/academy/playback-token'
     | '/api/academy/validate-video'
     | '/soap-academy/checkout/$orderId'
   id:
@@ -705,6 +727,8 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/soap-academy/'
     | '/account/orders/$orderId'
+    | '/api/academy/pdf-stream'
+    | '/api/academy/playback-token'
     | '/api/academy/validate-video'
     | '/soap-academy/checkout/$orderId'
   fileRoutesById: FileRoutesById
@@ -735,6 +759,8 @@ export interface RootRouteChildren {
   SoapAcademySlugRoute: typeof SoapAcademySlugRoute
   VerifyCertificateCertificateIdRoute: typeof VerifyCertificateCertificateIdRoute
   SoapAcademyIndexRoute: typeof SoapAcademyIndexRoute
+  ApiAcademyPdfStreamRoute: typeof ApiAcademyPdfStreamRoute
+  ApiAcademyPlaybackTokenRoute: typeof ApiAcademyPlaybackTokenRoute
   ApiAcademyValidateVideoRoute: typeof ApiAcademyValidateVideoRoute
   SoapAcademyCheckoutOrderIdRoute: typeof SoapAcademyCheckoutOrderIdRoute
 }
@@ -1126,6 +1152,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountOrdersOrderIdRouteImport
       parentRoute: typeof AccountOrdersRoute
     }
+    '/api/academy/pdf-stream': {
+      id: '/api/academy/pdf-stream'
+      path: '/api/academy/pdf-stream'
+      fullPath: '/api/academy/pdf-stream'
+      preLoaderRoute: typeof ApiAcademyPdfStreamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/academy/playback-token': {
+      id: '/api/academy/playback-token'
+      path: '/api/academy/playback-token'
+      fullPath: '/api/academy/playback-token'
+      preLoaderRoute: typeof ApiAcademyPlaybackTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/academy/validate-video': {
       id: '/api/academy/validate-video'
       path: '/api/academy/validate-video'
@@ -1264,6 +1304,8 @@ const rootRouteChildren: RootRouteChildren = {
   SoapAcademySlugRoute: SoapAcademySlugRoute,
   VerifyCertificateCertificateIdRoute: VerifyCertificateCertificateIdRoute,
   SoapAcademyIndexRoute: SoapAcademyIndexRoute,
+  ApiAcademyPdfStreamRoute: ApiAcademyPdfStreamRoute,
+  ApiAcademyPlaybackTokenRoute: ApiAcademyPlaybackTokenRoute,
   ApiAcademyValidateVideoRoute: ApiAcademyValidateVideoRoute,
   SoapAcademyCheckoutOrderIdRoute: SoapAcademyCheckoutOrderIdRoute,
 }

@@ -9,9 +9,9 @@ import {
   Eye,
   Film,
   Loader2,
-  RefreshCw,
   Save,
   Send,
+  ShieldAlert,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -60,8 +60,9 @@ function AdminAcademyVideosPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!content?.lessons) return;
     const map: Record<string, LessonDraft> = {};
-    lessons.forEach((l) => {
+    content.lessons.forEach((l) => {
       map[l.id] = {
         title: l.title,
         description: l.description || "",
@@ -86,38 +87,19 @@ function AdminAcademyVideosPage() {
 
     const clientCheck = parseVideoInput(draft.provider, draft.input);
     if (!clientCheck.valid || !clientCheck.assetId) {
-      toast.error(clientCheck.error || "Invalid video link or asset ID.");
+      toast.error(clientCheck.error || "Invalid video URL or asset identifier.");
       return;
     }
 
     setBusyId(lesson.id);
     try {
-      let validationResult: {
-        status: "valid" | "warning" | "error";
-        assetId?: string;
-        durationSeconds?: number | null;
-        message: string;
-      };
+      // NEVER swallow server API errors — surface exact root cause to admin!
+      const validation = await academyService.validateLessonVideo({
+        provider: draft.provider,
+        input: draft.input,
+      });
 
-      try {
-        validationResult = await academyService.validateLessonVideo({
-          provider: draft.provider,
-          input: draft.input,
-        });
-      } catch {
-        // Fallback strictly to honest client format check if server endpoint isn't reachable
-        validationResult = {
-          status: draft.provider === "google_drive" ? "warning" : "warning",
-          assetId: clientCheck.assetId,
-          durationSeconds: draft.durationSeconds,
-          message:
-            draft.provider === "google_drive"
-              ? `Link format valid (ID: ${clientCheck.assetId}). Server API check unavailable — verify sharing permissions manually. ${GOOGLE_DRIVE_COMPATIBILITY_WARNING}`
-              : `Format valid (ID: ${clientCheck.assetId}). Configure server API keys to verify live status.`,
-        };
-      }
-
-      if (validationResult.status === "error") {
+      if (validation.status === "error" || !validation.valid) {
         await academyService.updateLessonVideoConfig(lesson.id, {
           title: draft.title.trim(),
           description: draft.description.trim(),
@@ -125,10 +107,51 @@ function AdminAcademyVideosPage() {
           provider_asset_id: null,
           provider_url: draft.input.trim(),
           video_validation_status: "error",
-          video_validation_message: validationResult.message,
+          video_validation_message: validation.message,
+          apiChecked: validation.apiChecked,
           is_published: false,
         });
-        toast.error(validationResult.message);
+        toast.error(validation.message);
+        await refetch();
+        return;
+      }
+
+      // Strictly block publishing when unverified (missing API credentials)
+      if (publish && validation.status === "unverified") {
+        await academyService.updateLessonVideoConfig(lesson.id, {
+          title: draft.title.trim(),
+          description: draft.description.trim(),
+          video_provider: draft.provider,
+          provider_asset_id: validation.assetId || clientCheck.assetId,
+          provider_url: draft.input.trim(),
+          duration_seconds: validation.durationSeconds ?? draft.durationSeconds,
+          video_validation_status: "unverified",
+          video_validation_message: validation.message,
+          apiChecked: false,
+          is_published: false,
+        });
+        toast.error(
+          "Saved as Draft (UNVERIFIED). Configure server provider API credentials before publishing.",
+        );
+        await refetch();
+        return;
+      }
+
+      // Processing Cloudflare video cannot be published until readyToStream === true
+      if (publish && !validation.verified) {
+        await academyService.updateLessonVideoConfig(lesson.id, {
+          title: draft.title.trim(),
+          description: draft.description.trim(),
+          video_provider: draft.provider,
+          provider_asset_id: validation.assetId || clientCheck.assetId,
+          provider_url: draft.input.trim(),
+          duration_seconds: validation.durationSeconds ?? draft.durationSeconds,
+          video_validation_status: validation.status,
+          video_validation_message: validation.message,
+          apiChecked: validation.apiChecked,
+          is_published: false,
+        });
+        toast.error(validation.message);
         await refetch();
         return;
       }
@@ -137,26 +160,24 @@ function AdminAcademyVideosPage() {
         title: draft.title.trim(),
         description: draft.description.trim(),
         video_provider: draft.provider,
-        provider_asset_id: validationResult.assetId || clientCheck.assetId,
+        provider_asset_id: validation.assetId || clientCheck.assetId,
         provider_url: draft.input.trim(),
-        duration_seconds: validationResult.durationSeconds ?? draft.durationSeconds,
-        video_validation_status: validationResult.status,
-        video_validation_message: validationResult.message,
-        is_published: publish ? true : lesson.is_published,
+        duration_seconds: validation.durationSeconds ?? draft.durationSeconds,
+        video_validation_status: validation.status,
+        video_validation_message: validation.message,
+        apiChecked: validation.apiChecked,
+        is_published: publish ? true : false,
       });
 
       toast.success(
         publish
-          ? `${draft.title} validated and published!`
-          : `${draft.title} validated and saved as draft.`,
+          ? `${draft.title} verified and published!`
+          : `${draft.title} saved as draft (${validation.status}).`,
       );
       await refetch();
       queryClient.invalidateQueries({ queryKey: academyKeys.courses });
     } catch (err: any) {
-      toast.error(
-        err?.message ||
-          "Could not save video configuration. Ensure migration 20261227010000 is applied.",
-      );
+      toast.error(err?.message || "Publishing request failed.");
     } finally {
       setBusyId(null);
     }
@@ -180,7 +201,7 @@ function AdminAcademyVideosPage() {
 
     const url = parsed.embedUrl || buildProviderEmbedUrl(provider, lesson.provider_asset_id);
     if (!url) {
-      toast.error("Paste a valid Google Drive or Cloudflare Stream link first.");
+      toast.error(parsed.error || "Paste a valid Google Drive or Cloudflare Stream link first.");
       return;
     }
     setPreviewLesson(lesson);
@@ -201,7 +222,9 @@ function AdminAcademyVideosPage() {
             Video Management (Day 1 – Day 7)
           </h1>
           <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Paste Google Drive sharing links or Cloudflare Stream UIDs — zero large uploads to Supabase Storage.
+            Strictly distinguishes <strong>Verified</strong>, <strong>Unverified</strong> (missing
+            server API keys), and <strong>Error</strong> states. Unverified or invalid videos cannot
+            be published.
           </p>
         </div>
         <Link
@@ -216,16 +239,19 @@ function AdminAcademyVideosPage() {
       <div className="rounded-2xl border border-amber-300/70 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/30 p-4 flex items-start gap-3 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
         <AlertTriangle size={18} className="shrink-0 mt-0.5 text-amber-600" />
         <div>
-          <strong>Google Drive Note:</strong> {GOOGLE_DRIVE_COMPATIBILITY_WARNING} You can switch
-          any individual day to <strong>Cloudflare Stream</strong> anytime without changing the
-          student interface or losing student progress.
+          <strong>Production Security Note:</strong> {GOOGLE_DRIVE_COMPATIBILITY_WARNING} To verify
+          Google Drive links server-side, set <code className="font-mono">GOOGLE_DRIVE_API_KEY</code>.
+          For signed paid-course streaming, configure{" "}
+          <code className="font-mono">CLOUDFLARE_ACCOUNT_ID</code>,{" "}
+          <code className="font-mono">CLOUDFLARE_STREAM_API_TOKEN</code>,{" "}
+          <code className="font-mono">CLOUDFLARE_STREAM_SIGNING_KEY_ID</code>, and{" "}
+          <code className="font-mono">CLOUDFLARE_STREAM_SIGNING_KEY</code>.
         </div>
       </div>
 
       {overviewError && (
         <div className="rounded-2xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/30 p-4 text-sm text-red-700 dark:text-red-300">
-          Ensure migrations <code className="font-mono">20261227000000</code> and{" "}
-          <code className="font-mono">20261227010000</code> are applied in Supabase SQL Editor.
+          Database error: {(overviewError as Error).message}
         </div>
       )}
 
@@ -238,8 +264,8 @@ function AdminAcademyVideosPage() {
           <Film size={32} className="mx-auto text-neutral-400" />
           <div className="font-semibold text-sm">No video lessons seeded yet</div>
           <p className="text-xs text-neutral-500 max-w-md mx-auto">
-            Apply migration <code className="font-mono">20261227000000_safe_production_upgrade.sql</code>{" "}
-            or click <strong>Seed 7-Day Video Curriculum</strong> inside Course Content CMS.
+            Click <strong>Seed 7-Day Video Curriculum</strong> inside Course Content CMS to create
+            Day 1 through Day 7 records.
           </p>
           <Link
             to="/admin/academy-content"
@@ -259,9 +285,21 @@ function AdminAcademyVideosPage() {
                 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                 : status === "warning"
                   ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                  : status === "error"
-                    ? "bg-red-500/15 text-red-700 dark:text-red-300"
-                    : "bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300";
+                  : status === "unverified"
+                    ? "bg-sky-500/15 text-sky-700 dark:text-sky-300"
+                    : status === "error"
+                      ? "bg-red-500/15 text-red-700 dark:text-red-300"
+                      : "bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300";
+            const statusLabel =
+              status === "valid"
+                ? "Verified"
+                : status === "warning"
+                  ? "Verified (Caveat)"
+                  : status === "unverified"
+                    ? "Unverified"
+                    : status === "error"
+                      ? "Failed"
+                      : "Unconfigured";
             const dur = formatDurationSeconds(lesson.duration_seconds);
 
             return (
@@ -277,7 +315,7 @@ function AdminAcademyVideosPage() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${statusCls}`}>
-                          {status}
+                          {statusLabel}
                         </span>
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
@@ -290,11 +328,11 @@ function AdminAcademyVideosPage() {
                         </span>
                         {dur && <span className="text-xs font-mono text-neutral-500">{dur}</span>}
                       </div>
-                      {lesson.updated_at && (
-                        <div className="text-[11px] text-neutral-400 mt-1">
-                          Updated {new Date(lesson.updated_at).toLocaleString("en-IN")}
-                        </div>
-                      )}
+                      <div className="text-[11px] text-neutral-400 mt-1">
+                        {lesson.video_last_validated_at
+                          ? `Last API-verified ${new Date(lesson.video_last_validated_at).toLocaleString("en-IN")}`
+                          : "Not yet API-verified"}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -322,8 +360,8 @@ function AdminAcademyVideosPage() {
                       }
                       className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3.5 py-2 text-sm"
                     >
-                      <option value="google_drive">Google Drive (Sharing Link)</option>
-                      <option value="cloudflare_stream">Cloudflare Stream (Recommended CDN)</option>
+                      <option value="cloudflare_stream">Cloudflare Stream (Recommended — Signed CDN)</option>
+                      <option value="google_drive">Google Drive (Compatibility Mode)</option>
                       <option value="supabase_private">Supabase Private Storage</option>
                     </select>
                   </div>
@@ -370,6 +408,8 @@ function AdminAcademyVideosPage() {
                       <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
                     ) : status === "error" ? (
                       <AlertCircle size={14} className="text-red-600 shrink-0 mt-0.5" />
+                    ) : status === "unverified" ? (
+                      <ShieldAlert size={14} className="text-sky-600 shrink-0 mt-0.5" />
                     ) : (
                       <ShieldCheck size={14} className="text-amber-600 shrink-0 mt-0.5" />
                     )}
@@ -396,7 +436,7 @@ function AdminAcademyVideosPage() {
                     ) : (
                       <Save size={14} />
                     )}
-                    Validate & Save Draft
+                    Save as Draft
                   </button>
                   <button
                     type="button"
@@ -405,11 +445,11 @@ function AdminAcademyVideosPage() {
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold hover:opacity-90 disabled:opacity-50"
                   >
                     {busyId === lesson.id ? (
-                      <RefreshCw size={14} className="animate-spin" />
+                      <Loader2 size={14} className="animate-spin" />
                     ) : (
                       <Send size={14} />
                     )}
-                    Validate & Publish
+                    Verify & Publish
                   </button>
                 </div>
               </div>

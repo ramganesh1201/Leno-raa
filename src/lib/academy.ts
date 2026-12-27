@@ -22,6 +22,7 @@ export interface Course {
   benefits: string[];
   duration_label?: string | null; // Null unless actual duration is supplied
   pdf_storage_path?: string | null;
+  has_pdf_document?: boolean;
   is_published: boolean;
   sort_order: number;
   created_at?: string;
@@ -58,10 +59,11 @@ export interface CourseLesson {
   video_provider?: "google_drive" | "cloudflare_stream" | "supabase_private";
   provider_asset_id?: string | null;
   provider_url?: string | null;
-  video_validation_status?: "unconfigured" | "pending" | "valid" | "warning" | "error";
+  video_validation_status?: "unconfigured" | "pending" | "unverified" | "valid" | "warning" | "error";
   video_validation_message?: string | null;
   video_last_validated_at?: string | null;
   video_metadata?: Record<string, any> | null;
+  has_media?: boolean;
   updated_at?: string;
 }
 
