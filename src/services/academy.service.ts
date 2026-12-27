@@ -3,14 +3,18 @@ import {
   INITIAL_ACADEMY_COURSES,
   validatePaymentScreenshotFile,
   validateUtrReference,
+  type AdminAuditLog,
   type AdminNotification,
   type Course,
+  type CourseCertificate,
   type CourseEntitlement,
   type CourseLesson,
   type CourseModule,
   type CourseOrder,
   type CoursePayment,
+  type InventoryMovement,
   type LessonProgress,
+  type PublicCertificateVerification,
 } from "@/lib/academy";
 
 const sb = supabase as any;
@@ -243,6 +247,7 @@ export const academyService = {
     modules: CourseModule[];
     lessons: CourseLesson[];
     progress: LessonProgress[];
+    certificate: CourseCertificate | null;
   }> {
     const {
       data: { user },
@@ -256,6 +261,7 @@ export const academyService = {
         modules: [],
         lessons: [],
         progress: [],
+        certificate: null,
       };
     }
 
@@ -276,9 +282,46 @@ export const academyService = {
         modules: [],
         lessons: [],
         progress: [],
+        certificate: null,
       };
     }
 
+    // Preferred: server-side manifest RPC enforcing sequential unlocking & masking locked storage paths
+    const { data: manifest, error: manifestErr } = await sb.rpc("get_course_learning_manifest", {
+      p_course_id: course.id,
+    });
+
+    if (!manifestErr && manifest) {
+      const [{ data: ent }, { data: ord }] = await Promise.all([
+        sb
+          .from("course_entitlements")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("course_id", course.id)
+          .maybeSingle(),
+        sb
+          .from("course_orders")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("course_id", course.id)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ]);
+
+      return {
+        hasAccess: Boolean(manifest.has_access),
+        course: (manifest.course as Course) || (course as Course),
+        entitlement: (ent as CourseEntitlement) || null,
+        order: (ord as CourseOrder) || null,
+        modules: (manifest.modules || []) as CourseModule[],
+        lessons: (manifest.lessons || []) as CourseLesson[],
+        progress: (manifest.progress || []) as LessonProgress[],
+        certificate: (manifest.certificate as CourseCertificate) || null,
+      };
+    }
+
+    // Safe fallback if migration 20261227000000 has not been applied yet
     const [{ data: ent }, { data: ord }] = await Promise.all([
       sb
         .from("course_entitlements")
@@ -306,6 +349,7 @@ export const academyService = {
         modules: [],
         lessons: [],
         progress: [],
+        certificate: null,
       };
     }
 
@@ -329,14 +373,26 @@ export const academyService = {
         .eq("course_id", course.id),
     ]);
 
+    const progress = (progRes.data || []) as LessonProgress[];
+    const completedSet = new Set(progress.filter((p) => p.completed).map((p) => p.lesson_id));
+    const rawLessons = (lesRes.data || []) as CourseLesson[];
+    const lessons = rawLessons.map((l, idx) => {
+      const priorComplete =
+        !l.require_sequential ||
+        idx === 0 ||
+        rawLessons.slice(0, idx).every((prev) => completedSet.has(prev.id));
+      return { ...l, is_unlocked: priorComplete, storage_path: priorComplete ? l.storage_path : null };
+    });
+
     return {
       hasAccess: true,
       course: course as Course,
       entitlement: ent as CourseEntitlement,
       order: (ord as CourseOrder) || null,
       modules: (modRes.data || []) as CourseModule[],
-      lessons: (lesRes.data || []) as CourseLesson[],
-      progress: (progRes.data || []) as LessonProgress[],
+      lessons,
+      progress,
+      certificate: null,
     };
   },
 
@@ -362,6 +418,118 @@ export const academyService = {
       throw new Error(error?.message || "Could not load payment screenshot.");
     }
     return data.signedUrl;
+  },
+
+  async recordLessonPlayback(params: {
+    lessonId: string;
+    positionSeconds: number;
+    deltaWatchedSeconds: number;
+  }): Promise<LessonProgress> {
+    const { data, error } = await sb.rpc("record_lesson_playback", {
+      p_lesson_id: params.lessonId,
+      p_position_seconds: Math.max(0, Math.floor(params.positionSeconds || 0)),
+      p_delta_watched_seconds: Math.max(0, Math.floor(params.deltaWatchedSeconds || 0)),
+    });
+    if (error) throw new Error(error.message || "Could not record playback progress.");
+    return data as LessonProgress;
+  },
+
+  async completeLesson(lessonId: string): Promise<{
+    completed: boolean;
+    already_completed?: boolean;
+    course_completed?: boolean;
+  }> {
+    const { data, error } = await sb.rpc("complete_lesson", {
+      p_lesson_id: lessonId,
+    });
+    if (error) throw new Error(error.message || "Lesson completion requirement not yet met.");
+    return data;
+  },
+
+  async issueMyCertificate(courseId: string): Promise<CourseCertificate> {
+    const { data, error } = await sb.rpc("issue_my_course_certificate", {
+      p_course_id: courseId,
+    });
+    if (error) throw new Error(error.message || "Could not issue certificate.");
+    return data as CourseCertificate;
+  },
+
+  async verifyCertificatePublic(certificateCode: string): Promise<PublicCertificateVerification> {
+    const { data, error } = await sb.rpc("verify_course_certificate", {
+      p_certificate_code: certificateCode.trim(),
+    });
+    if (error) throw new Error(error.message || "Unable to verify certificate.");
+    return data as PublicCertificateVerification;
+  },
+
+  async getAdminCertificates(): Promise<CourseCertificate[]> {
+    const { data, error } = await sb
+      .from("course_certificates")
+      .select("*")
+      .order("issued_at", { ascending: false });
+    if (error) throw error;
+    return (data || []) as CourseCertificate[];
+  },
+
+  async revokeCertificate(certificateId: string, reason: string): Promise<CourseCertificate> {
+    const { data, error } = await sb.rpc("admin_revoke_certificate", {
+      p_certificate_id: certificateId,
+      p_reason: reason,
+    });
+    if (error) throw new Error(error.message || "Could not revoke certificate.");
+    return data as CourseCertificate;
+  },
+
+  async reissueCertificate(
+    certificateId: string,
+    studentName?: string,
+    reason?: string,
+  ): Promise<CourseCertificate> {
+    const { data, error } = await sb.rpc("admin_reissue_certificate", {
+      p_certificate_id: certificateId,
+      p_student_name: studentName || null,
+      p_reason: reason || null,
+    });
+    if (error) throw new Error(error.message || "Could not reissue certificate.");
+    return data as CourseCertificate;
+  },
+
+  async getAdminAuditLogs(): Promise<AdminAuditLog[]> {
+    const { data, error } = await sb
+      .from("admin_audit_logs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    return (data || []) as AdminAuditLog[];
+  },
+
+  async getInventoryMovements(productId?: string): Promise<InventoryMovement[]> {
+    let query = sb
+      .from("inventory_movements")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (productId) query = query.eq("product_id", productId);
+    const { data, error } = await query;
+    if (error) throw error;
+    return (data || []) as InventoryMovement[];
+  },
+
+  async adjustProductStock(params: {
+    productId: string;
+    newStock: number;
+    movementType: "restock" | "adjustment" | "sale" | "return" | "archive";
+    reason: string;
+  }) {
+    const { data, error } = await sb.rpc("admin_adjust_product_stock", {
+      p_product_id: params.productId,
+      p_new_stock: params.newStock,
+      p_movement_type: params.movementType,
+      p_reason: params.reason,
+    });
+    if (error) throw new Error(error.message || "Failed to update inventory.");
+    return data;
   },
 
   async saveLessonProgress(params: {
@@ -577,6 +745,9 @@ export const academyService = {
     lesson_type: "video" | "pdf" | "resource";
     storage_path?: string | null;
     duration_seconds?: number | null;
+    day_number?: number | null;
+    min_watch_percentage?: number;
+    require_sequential?: boolean;
     is_preview: boolean;
     is_published: boolean;
     sort_order: number;
@@ -613,5 +784,94 @@ export const academyService = {
       });
     if (error) throw new Error(error.message || "Private media upload failed.");
     return objectPath;
+  },
+
+  async validateLessonVideo(params: {
+    provider: "google_drive" | "cloudflare_stream" | "supabase_private";
+    input: string;
+  }): Promise<{
+    valid: boolean;
+    status: "valid" | "warning" | "error";
+    assetId?: string;
+    embedUrl?: string;
+    durationSeconds?: number | null;
+    apiChecked?: boolean;
+    message: string;
+  }> {
+    const { data: sessionRes } = await supabase.auth.getSession();
+    const accessToken = sessionRes?.session?.access_token;
+    if (!accessToken) {
+      throw new Error("Admin session expired. Please sign in again.");
+    }
+
+    const res = await fetch("/api/academy/validate-video", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify(params),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error || "Video validation request failed.");
+    }
+    return data;
+  },
+
+  async updateLessonVideoConfig(
+    lessonId: string,
+    payload: {
+      title?: string;
+      description?: string;
+      video_provider: "google_drive" | "cloudflare_stream" | "supabase_private";
+      provider_asset_id: string | null;
+      provider_url: string | null;
+      duration_seconds?: number | null;
+      video_validation_status: "unconfigured" | "pending" | "valid" | "warning" | "error";
+      video_validation_message?: string | null;
+      is_published?: boolean;
+    },
+  ) {
+    // Intentionally does NOT touch lesson_progress so replacing a video preserves student history
+    const { data, error } = await sb
+      .from("course_lessons")
+      .update({
+        ...payload,
+        video_last_validated_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", lessonId)
+      .select()
+      .single();
+    if (error) throw error;
+    return data as CourseLesson;
+  },
+
+  async logPlaybackDiagnostic(params: {
+    courseId: string;
+    lessonId: string;
+    provider: string;
+    errorCode?: string;
+    errorMessage: string;
+  }) {
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      await sb.from("course_playback_diagnostics").insert({
+        user_id: user.id,
+        course_id: params.courseId,
+        lesson_id: params.lessonId,
+        provider: params.provider,
+        error_code: params.errorCode || null,
+        error_message: params.errorMessage.slice(0, 300),
+        user_agent: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 200) : null,
+      });
+    } catch {
+      // Never block playback if diagnostics table isn't migrated yet
+    }
   },
 };

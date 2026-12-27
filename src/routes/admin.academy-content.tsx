@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { academyKeys, useAdminAcademyOverview } from "@/hooks/useAcademy";
 import { academyService } from "@/services/academy.service";
-import type { Course, CourseLesson } from "@/lib/academy";
+import { SEVEN_DAY_VIDEO_CURRICULUM, type Course, type CourseLesson } from "@/lib/academy";
 
 export const Route = createFileRoute("/admin/academy-content")({
   head: () => ({ meta: [{ title: "Course Content CMS — Lenoraa Admin" }] }),
@@ -41,9 +41,14 @@ function AdminAcademyContentPage() {
   const [newLesTitle, setNewLesTitle] = useState("");
   const [newLesDesc, setNewLesDesc] = useState("");
   const [newLesType, setNewLesType] = useState<"video" | "pdf" | "resource">("video");
+  const [newLesDayNumber, setNewLesDayNumber] = useState<string>("");
+  const [newLesMinWatch, setNewLesMinWatch] = useState<string>("80");
+  const [newLesDuration, setNewLesDuration] = useState<string>("");
+  const [newLesSequential, setNewLesSequential] = useState(true);
   const [newLesPreview, setNewLesPreview] = useState(false);
   const [newLesPublished, setNewLesPublished] = useState(false);
   const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [seedingSevenDays, setSeedingSevenDays] = useState(false);
 
   useEffect(() => {
     if (!selectedCourseId && courses.length > 0) {
@@ -159,18 +164,67 @@ function AdminAcademyContentPage() {
         title: newLesTitle.trim(),
         description: newLesDesc.trim() || undefined,
         lesson_type: newLesType,
+        day_number: newLesDayNumber ? Number(newLesDayNumber) : null,
+        min_watch_percentage: Math.max(1, Math.min(100, Number(newLesMinWatch) || 80)),
+        duration_seconds: newLesDuration ? Number(newLesDuration) : null,
+        require_sequential: newLesSequential,
         is_preview: newLesPreview,
         is_published: newLesPublished,
         sort_order: lessons.filter((l) => l.module_id === newLesModuleId).length + 1,
       });
       setNewLesTitle("");
       setNewLesDesc("");
+      setNewLesDayNumber("");
+      setNewLesDuration("");
       setNewLesPreview(false);
       setNewLesPublished(false);
       await refetchContent();
       setFeedback({ type: "ok", msg: "Lesson created. Upload media to publish securely." });
     } catch (err: any) {
       setFeedback({ type: "err", msg: err?.message || "Could not create lesson." });
+    }
+  };
+
+  const handleSeedSevenDayProgram = async () => {
+    if (!selectedCourseId) return;
+    setSeedingSevenDays(true);
+    setFeedback(null);
+    try {
+      let modId = modules[0]?.id;
+      if (!modId) {
+        const createdMod = await academyService.createModule({
+          course_id: selectedCourseId,
+          title: "7-Day Soap Making Program",
+          description: "Sequential daily video curriculum.",
+          sort_order: 1,
+          is_published: true,
+        });
+        modId = createdMod.id;
+      }
+      for (const item of SEVEN_DAY_VIDEO_CURRICULUM) {
+        const exists = lessons.some((l) => l.day_number === item.day);
+        if (!exists) {
+          await academyService.createLesson({
+            course_id: selectedCourseId,
+            module_id: modId,
+            title: item.title,
+            description: `Upload the real Day ${item.day} video and update duration & notes.`,
+            lesson_type: "video",
+            day_number: item.day,
+            min_watch_percentage: 80,
+            require_sequential: true,
+            is_preview: false,
+            is_published: true,
+            sort_order: item.day,
+          });
+        }
+      }
+      await refetchContent();
+      setFeedback({ type: "ok", msg: "7-Day curriculum records created (upload actual video files to activate playback)." });
+    } catch (err: any) {
+      setFeedback({ type: "err", msg: err?.message || "Failed to seed 7-day lessons." });
+    } finally {
+      setSeedingSevenDays(false);
     }
   };
 
@@ -399,7 +453,19 @@ function AdminAcademyContentPage() {
               onSubmit={handleCreateModule}
               className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 space-y-3"
             >
-              <h2 className="font-serif text-xl font-semibold">Add Module</h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-serif text-xl font-semibold">Add Module</h2>
+                {selectedCourse.course_type === "video" && (
+                  <button
+                    type="button"
+                    disabled={seedingSevenDays}
+                    onClick={handleSeedSevenDayProgram}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-semibold hover:bg-amber-500/25 disabled:opacity-50"
+                  >
+                    {seedingSevenDays ? "Creating..." : "Seed 7-Day Video Curriculum"}
+                  </button>
+                )}
+              </div>
               <div className="grid sm:grid-cols-2 gap-3">
                 <input
                   type="text"
@@ -469,7 +535,43 @@ function AdminAcademyContentPage() {
                   placeholder="Lesson description (optional)"
                   className="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-transparent px-3.5 py-2 text-sm"
                 />
+                <div className="grid sm:grid-cols-3 gap-3">
+                  <input
+                    type="number"
+                    min={1}
+                    max={365}
+                    value={newLesDayNumber}
+                    onChange={(e) => setNewLesDayNumber(e.target.value)}
+                    placeholder="Day # (1–7)"
+                    className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-transparent px-3.5 py-2 text-sm"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={newLesMinWatch}
+                    onChange={(e) => setNewLesMinWatch(e.target.value)}
+                    placeholder="Min Watch % (80)"
+                    className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-transparent px-3.5 py-2 text-sm"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    value={newLesDuration}
+                    onChange={(e) => setNewLesDuration(e.target.value)}
+                    placeholder="Duration (sec, optional)"
+                    className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-transparent px-3.5 py-2 text-sm"
+                  />
+                </div>
                 <div className="flex flex-wrap items-center gap-5 text-xs">
+                  <label className="flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={newLesSequential}
+                      onChange={(e) => setNewLesSequential(e.target.checked)}
+                    />
+                    Require previous day completed
+                  </label>
                   <label className="flex items-center gap-1.5">
                     <input
                       type="checkbox"

@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
+  Award,
   Bell,
   BookOpen,
   Check,
@@ -12,12 +12,16 @@ import {
   FileText,
   GraduationCap,
   PlayCircle,
+  RotateCcw,
   Search,
+  ShieldAlert,
   ShieldCheck,
   Users,
   X,
   XCircle,
 } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   academyKeys,
   useAdminAcademyNotifications,
@@ -43,6 +47,13 @@ function AdminAcademyPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [showNotifs, setShowNotifs] = useState(false);
+  const [showCerts, setShowCerts] = useState(false);
+
+  const { data: certificates = [], error: certError, refetch: refetchCerts } = useQuery({
+    queryKey: ["admin_academy_certificates"],
+    queryFn: () => academyService.getAdminCertificates(),
+    enabled: showCerts,
+  });
 
   const [selectedOrder, setSelectedOrder] = useState<CourseOrder | null>(null);
   const [proofUrl, setProofUrl] = useState<string | null>(null);
@@ -167,6 +178,14 @@ function AdminAcademyPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
+            onClick={() => setShowCerts((v) => !v)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
+          >
+            <Award size={16} />
+            Certificates
+          </button>
+          <button
+            type="button"
             onClick={() => setShowNotifs((v) => !v)}
             className="relative inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
           >
@@ -198,6 +217,103 @@ function AdminAcademyPage() {
               in Supabase SQL Editor.
             </p>
           </div>
+        </div>
+      )}
+
+      {/* Certificates Panel */}
+      {showCerts && (
+        <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 space-y-3 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 font-semibold text-sm">
+              <Award size={16} className="text-amber-500" />
+              Issued Certificates ({certificates.length})
+            </div>
+            <button type="button" onClick={() => setShowCerts(false)} className="text-neutral-400 hover:text-neutral-600">
+              <X size={16} />
+            </button>
+          </div>
+          {certError ? (
+            <p className="text-xs text-amber-600">
+              Apply migration <code className="font-mono">20261227000000_safe_production_upgrade.sql</code>{" "}
+              to manage certificates.
+            </p>
+          ) : certificates.length === 0 ? (
+            <p className="text-xs text-neutral-500 py-3">
+              No certificates issued yet. Certificates generate only after a student completes all 7 verified days.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left min-w-[680px]">
+                <thead className="uppercase tracking-wider text-neutral-500 border-b border-neutral-200 dark:border-neutral-800">
+                  <tr>
+                    <th className="py-2 pr-3">Code</th>
+                    <th className="py-2 pr-3">Student</th>
+                    <th className="py-2 pr-3">Course</th>
+                    <th className="py-2 pr-3">Status</th>
+                    <th className="py-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+                  {certificates.map((cert) => (
+                    <tr key={cert.id}>
+                      <td className="py-2.5 pr-3 font-mono font-semibold">{cert.certificate_code}</td>
+                      <td className="py-2.5 pr-3">{cert.student_name}</td>
+                      <td className="py-2.5 pr-3">{cert.course_title}</td>
+                      <td className="py-2.5 pr-3">
+                        <span
+                          className={`px-2 py-0.5 rounded-full font-semibold uppercase text-[10px] ${
+                            cert.status === "valid"
+                              ? "bg-emerald-500/15 text-emerald-600"
+                              : "bg-red-500/15 text-red-600"
+                          }`}
+                        >
+                          {cert.status}
+                        </span>
+                      </td>
+                      <td className="py-2.5 text-right space-x-2">
+                        {cert.status === "valid" && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const reason = prompt("Reason for revoking this certificate:");
+                              if (!reason) return;
+                              try {
+                                await academyService.revokeCertificate(cert.id, reason);
+                                await refetchCerts();
+                                toast.success("Certificate revoked (audited).");
+                              } catch (err: any) {
+                                toast.error(err?.message || "Failed to revoke.");
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-300 text-red-600 hover:bg-red-50"
+                          >
+                            <ShieldAlert size={12} /> Revoke
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const updatedName = prompt("Student name for reissued certificate:", cert.student_name);
+                            if (updatedName === null) return;
+                            try {
+                              await academyService.reissueCertificate(cert.id, updatedName, "Admin reissue");
+                              await refetchCerts();
+                              toast.success("Certificate reissued (audited).");
+                            } catch (err: any) {
+                              toast.error(err?.message || "Failed to reissue.");
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800"
+                        >
+                          <RotateCcw size={12} /> Reissue
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 

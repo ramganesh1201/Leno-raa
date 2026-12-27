@@ -16,7 +16,7 @@ import { useAcademyCourse, useMyLearning } from "@/hooks/useAcademy";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { academyService } from "@/services/academy.service";
-import { formatAcademyPrice } from "@/lib/academy";
+import { formatAcademyPrice, SEVEN_DAY_VIDEO_CURRICULUM } from "@/lib/academy";
 import envHerbalImg from "@/assets/env-herbal.webp";
 import envNourishImg from "@/assets/env-nourish.webp";
 
@@ -213,7 +213,30 @@ function CourseDetailPage() {
                 </span>
               </div>
 
-              {modules.length === 0 ? (
+              {modules.length === 0 && isVideo ? (
+                <div className="space-y-2.5">
+                  <p className="text-xs text-[color:var(--muted-foreground)] mb-3">
+                    7-day sequential curriculum — each day unlocks after the previous day is verified
+                    complete. Video files are uploaded and managed directly in Admin Course Content.
+                  </p>
+                  {SEVEN_DAY_VIDEO_CURRICULUM.map((item) => (
+                    <div
+                      key={item.day}
+                      className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--background)] px-5 py-4 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-8 h-8 rounded-lg bg-[color:var(--cream)] border border-[color:var(--border)] flex items-center justify-center text-xs font-semibold text-[color:var(--gold)] shrink-0">
+                          0{item.day}
+                        </span>
+                        <span className="text-sm font-medium text-[color:var(--foreground)] truncate">
+                          {item.title}
+                        </span>
+                      </div>
+                      <Lock size={14} className="text-[color:var(--muted-foreground)] shrink-0" />
+                    </div>
+                  ))}
+                </div>
+              ) : modules.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-[color:var(--border)] bg-[color:var(--background)] p-8 text-center space-y-2">
                   <BookOpen size={24} className="mx-auto text-[color:var(--gold)]" strokeWidth={1.5} />
                   <h3 className="font-semibold text-sm text-[color:var(--foreground)]">
@@ -221,8 +244,7 @@ function CourseDetailPage() {
                   </h3>
                   <p className="text-xs text-[color:var(--muted-foreground)] max-w-md mx-auto leading-relaxed">
                     No lessons or durations are invented here. As soon as Leno-Raa uploads and
-                    publishes modules and {isVideo ? "video lessons" : "PDF resources"}, they appear
-                    here automatically for students.
+                    publishes modules and PDF resources, they appear here automatically for students.
                   </p>
                 </div>
               ) : (

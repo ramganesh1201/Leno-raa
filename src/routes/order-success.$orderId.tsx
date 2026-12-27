@@ -233,7 +233,8 @@ function OrderSuccessPage() {
                         {item.product?.name || "Custom Soap"}
                       </div>
                       <div className="text-xs text-[color:var(--muted-foreground)]">
-                        Qty: {item.quantity} × ₹{new Intl.NumberFormat("en-IN").format(item.price || 0)}
+                        Qty: {item.quantity}
+                        {item.product?.ui_metadata?.weight ? ` · ${item.product.ui_metadata.weight}` : item.product?.slug === "aloe-vera gel" ? " · 80 gm" : ""} × ₹{new Intl.NumberFormat("en-IN").format(item.price || 0)}
                       </div>
                     </div>
                     <div className="font-medium">

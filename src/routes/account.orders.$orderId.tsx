@@ -132,6 +132,7 @@ function OrderDetailsPage() {
                     </div>
                     <div className="text-xs text-[color:var(--muted-foreground)] mt-1 tracking-wider">
                       Qty: {item.quantity}
+                      {item.product?.ui_metadata?.weight ? ` · ${item.product.ui_metadata.weight}` : item.product?.slug === "aloe-vera gel" ? " · 80 gm" : ""}
                     </div>
                   </div>
                   <div className="text-sm font-medium text-[color:var(--foreground)] tracking-widest">

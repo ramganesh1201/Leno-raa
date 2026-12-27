@@ -837,6 +837,7 @@ function CheckoutPage() {
                         <div className="text-[color:var(--foreground)] font-medium">{name}</div>
                         <div className="text-xs text-[color:var(--muted-foreground)]">
                           Qty: {item.quantity}
+                          {product?.weight ? ` · ${product.weight}` : ""}
                         </div>
                       </div>
                       <div className="text-[color:var(--foreground)]">

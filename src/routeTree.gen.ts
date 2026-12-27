@@ -9,134 +9,67 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WishlistRouteImport } from './routes/wishlist'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as StoryRouteImport } from './routes/story'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ShippingRouteImport } from './routes/shipping'
-import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
-import { Route as RefundsRouteImport } from './routes/refunds'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as CustomizeRouteImport } from './routes/customize'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as CheckoutRouteImport } from './routes/checkout'
-import { Route as CartRouteImport } from './routes/cart'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AccountRouteImport } from './routes/account'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SoapAcademyIndexRouteImport } from './routes/soap-academy.index'
-import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AccountRouteImport } from './routes/account'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CartRouteImport } from './routes/cart'
+import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CustomizeRouteImport } from './routes/customize'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundsRouteImport } from './routes/refunds'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as ShippingRouteImport } from './routes/shipping'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as StoryRouteImport } from './routes/story'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as AccountIndexRouteImport } from './routes/account.index'
-import { Route as SoapAcademySlugRouteImport } from './routes/soap-academy.$slug'
-import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
-import { Route as PaymentOrderIdRouteImport } from './routes/payment.$orderId'
-import { Route as OrderSuccessOrderIdRouteImport } from './routes/order-success.$orderId'
-import { Route as MyLearningCourseIdRouteImport } from './routes/my-learning.$courseId'
-import { Route as CollectionsSlugRouteImport } from './routes/collections.$slug'
-import { Route as AuthVerifyRouteImport } from './routes/auth.verify'
-import { Route as AuthSignupRouteImport } from './routes/auth.signup'
-import { Route as AuthLoginRouteImport } from './routes/auth.login'
-import { Route as AuthForgotRouteImport } from './routes/auth.forgot'
-import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
-import { Route as AdminReviewsRouteImport } from './routes/admin.reviews'
-import { Route as AdminProfileRouteImport } from './routes/admin.profile'
-import { Route as AdminProductsRouteImport } from './routes/admin.products'
-import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
-import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
-import { Route as AdminMediaRouteImport } from './routes/admin.media'
-import { Route as AdminInventoryRouteImport } from './routes/admin.inventory'
-import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
-import { Route as AdminCouponsRouteImport } from './routes/admin.coupons'
-import { Route as AdminCollectionsRouteImport } from './routes/admin.collections'
-import { Route as AdminCmsRouteImport } from './routes/admin.cms'
-import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
-import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
-import { Route as AdminAcademyContentRouteImport } from './routes/admin.academy-content'
-import { Route as AdminAcademyRouteImport } from './routes/admin.academy'
-import { Route as AccountSettingsRouteImport } from './routes/account.settings'
-import { Route as AccountSavedDesignsRouteImport } from './routes/account.saved-designs'
-import { Route as AccountRecentlyViewedRouteImport } from './routes/account.recently-viewed'
-import { Route as AccountOrdersRouteImport } from './routes/account.orders'
-import { Route as AccountMyLearningRouteImport } from './routes/account.my-learning'
 import { Route as AccountAddressesRouteImport } from './routes/account.addresses'
-import { Route as SoapAcademyCheckoutOrderIdRouteImport } from './routes/soap-academy.checkout.$orderId'
+import { Route as AccountMyLearningRouteImport } from './routes/account.my-learning'
+import { Route as AccountOrdersRouteImport } from './routes/account.orders'
+import { Route as AccountRecentlyViewedRouteImport } from './routes/account.recently-viewed'
+import { Route as AccountSavedDesignsRouteImport } from './routes/account.saved-designs'
+import { Route as AccountSettingsRouteImport } from './routes/account.settings'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAcademyRouteImport } from './routes/admin.academy'
+import { Route as AdminAcademyContentRouteImport } from './routes/admin.academy-content'
+import { Route as AdminAcademyVideosRouteImport } from './routes/admin.academy-videos'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
+import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
+import { Route as AdminCmsRouteImport } from './routes/admin.cms'
+import { Route as AdminCollectionsRouteImport } from './routes/admin.collections'
+import { Route as AdminCouponsRouteImport } from './routes/admin.coupons'
+import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
+import { Route as AdminInventoryRouteImport } from './routes/admin.inventory'
+import { Route as AdminMediaRouteImport } from './routes/admin.media'
+import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
+import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
+import { Route as AdminProductsRouteImport } from './routes/admin.products'
+import { Route as AdminProfileRouteImport } from './routes/admin.profile'
+import { Route as AdminReviewsRouteImport } from './routes/admin.reviews'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AuthForgotRouteImport } from './routes/auth.forgot'
+import { Route as AuthLoginRouteImport } from './routes/auth.login'
+import { Route as AuthSignupRouteImport } from './routes/auth.signup'
+import { Route as AuthVerifyRouteImport } from './routes/auth.verify'
+import { Route as CollectionsSlugRouteImport } from './routes/collections.$slug'
+import { Route as MyLearningCourseIdRouteImport } from './routes/my-learning.$courseId'
+import { Route as OrderSuccessOrderIdRouteImport } from './routes/order-success.$orderId'
+import { Route as PaymentOrderIdRouteImport } from './routes/payment.$orderId'
+import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
+import { Route as SoapAcademyIndexRouteImport } from './routes/soap-academy.index'
+import { Route as SoapAcademySlugRouteImport } from './routes/soap-academy.$slug'
+import { Route as VerifyCertificateCertificateIdRouteImport } from './routes/verify-certificate.$certificateId'
 import { Route as AccountOrdersOrderIdRouteImport } from './routes/account.orders.$orderId'
+import { Route as ApiAcademyValidateVideoRouteImport } from './routes/api.academy.validate-video'
+import { Route as SoapAcademyCheckoutOrderIdRouteImport } from './routes/soap-academy.checkout.$orderId'
 
-const WishlistRoute = WishlistRouteImport.update({
-  id: '/wishlist',
-  path: '/wishlist',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StoryRoute = StoryRouteImport.update({
-  id: '/story',
-  path: '/story',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShippingRoute = ShippingRouteImport.update({
-  id: '/shipping',
-  path: '/shipping',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
-  id: '/robots.txt',
-  path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RefundsRoute = RefundsRouteImport.update({
-  id: '/refunds',
-  path: '/refunds',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CustomizeRoute = CustomizeRouteImport.update({
-  id: '/customize',
-  path: '/customize',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CheckoutRoute = CheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CartRoute = CartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AccountRoute = AccountRouteImport.update({
-  id: '/account',
-  path: '/account',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -144,179 +77,84 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SoapAcademyIndexRoute = SoapAcademyIndexRouteImport.update({
-  id: '/soap-academy/',
-  path: '/soap-academy/',
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminIndexRoute = AdminIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AdminRoute,
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartRoute = CartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CustomizeRoute = CustomizeRouteImport.update({
+  id: '/customize',
+  path: '/customize',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundsRoute = RefundsRouteImport.update({
+  id: '/refunds',
+  path: '/refunds',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShippingRoute = ShippingRouteImport.update({
+  id: '/shipping',
+  path: '/shipping',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoryRoute = StoryRouteImport.update({
+  id: '/story',
+  path: '/story',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WishlistRoute = WishlistRouteImport.update({
+  id: '/wishlist',
+  path: '/wishlist',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AccountIndexRoute = AccountIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AccountRoute,
-} as any)
-const SoapAcademySlugRoute = SoapAcademySlugRouteImport.update({
-  id: '/soap-academy/$slug',
-  path: '/soap-academy/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProductsSlugRoute = ProductsSlugRouteImport.update({
-  id: '/products/$slug',
-  path: '/products/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PaymentOrderIdRoute = PaymentOrderIdRouteImport.update({
-  id: '/payment/$orderId',
-  path: '/payment/$orderId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OrderSuccessOrderIdRoute = OrderSuccessOrderIdRouteImport.update({
-  id: '/order-success/$orderId',
-  path: '/order-success/$orderId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MyLearningCourseIdRoute = MyLearningCourseIdRouteImport.update({
-  id: '/my-learning/$courseId',
-  path: '/my-learning/$courseId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CollectionsSlugRoute = CollectionsSlugRouteImport.update({
-  id: '/collections/$slug',
-  path: '/collections/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthVerifyRoute = AuthVerifyRouteImport.update({
-  id: '/verify',
-  path: '/verify',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthSignupRoute = AuthSignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthLoginRoute = AuthLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthForgotRoute = AuthForgotRouteImport.update({
-  id: '/forgot',
-  path: '/forgot',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AdminSettingsRoute = AdminSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminReviewsRoute = AdminReviewsRouteImport.update({
-  id: '/reviews',
-  path: '/reviews',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminProfileRoute = AdminProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminProductsRoute = AdminProductsRouteImport.update({
-  id: '/products',
-  path: '/products',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
-  id: '/payments',
-  path: '/payments',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminOrdersRoute = AdminOrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminMediaRoute = AdminMediaRouteImport.update({
-  id: '/media',
-  path: '/media',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminInventoryRoute = AdminInventoryRouteImport.update({
-  id: '/inventory',
-  path: '/inventory',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminCustomersRoute = AdminCustomersRouteImport.update({
-  id: '/customers',
-  path: '/customers',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminCouponsRoute = AdminCouponsRouteImport.update({
-  id: '/coupons',
-  path: '/coupons',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminCollectionsRoute = AdminCollectionsRouteImport.update({
-  id: '/collections',
-  path: '/collections',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminCmsRoute = AdminCmsRouteImport.update({
-  id: '/cms',
-  path: '/cms',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
-  id: '/categories',
-  path: '/categories',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
-  id: '/analytics',
-  path: '/analytics',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminAcademyContentRoute = AdminAcademyContentRouteImport.update({
-  id: '/academy-content',
-  path: '/academy-content',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminAcademyRoute = AdminAcademyRouteImport.update({
-  id: '/academy',
-  path: '/academy',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AccountSettingsRoute = AccountSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AccountRoute,
-} as any)
-const AccountSavedDesignsRoute = AccountSavedDesignsRouteImport.update({
-  id: '/saved-designs',
-  path: '/saved-designs',
-  getParentRoute: () => AccountRoute,
-} as any)
-const AccountRecentlyViewedRoute = AccountRecentlyViewedRouteImport.update({
-  id: '/recently-viewed',
-  path: '/recently-viewed',
-  getParentRoute: () => AccountRoute,
-} as any)
-const AccountOrdersRoute = AccountOrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
-  getParentRoute: () => AccountRoute,
-} as any)
-const AccountMyLearningRoute = AccountMyLearningRouteImport.update({
-  id: '/my-learning',
-  path: '/my-learning',
   getParentRoute: () => AccountRoute,
 } as any)
 const AccountAddressesRoute = AccountAddressesRouteImport.update({
@@ -324,10 +162,180 @@ const AccountAddressesRoute = AccountAddressesRouteImport.update({
   path: '/addresses',
   getParentRoute: () => AccountRoute,
 } as any)
-const SoapAcademyCheckoutOrderIdRoute =
-  SoapAcademyCheckoutOrderIdRouteImport.update({
-    id: '/soap-academy/checkout/$orderId',
-    path: '/soap-academy/checkout/$orderId',
+const AccountMyLearningRoute = AccountMyLearningRouteImport.update({
+  id: '/my-learning',
+  path: '/my-learning',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountOrdersRoute = AccountOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountRecentlyViewedRoute = AccountRecentlyViewedRouteImport.update({
+  id: '/recently-viewed',
+  path: '/recently-viewed',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountSavedDesignsRoute = AccountSavedDesignsRouteImport.update({
+  id: '/saved-designs',
+  path: '/saved-designs',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountSettingsRoute = AccountSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAcademyRoute = AdminAcademyRouteImport.update({
+  id: '/academy',
+  path: '/academy',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAcademyContentRoute = AdminAcademyContentRouteImport.update({
+  id: '/academy-content',
+  path: '/academy-content',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAcademyVideosRoute = AdminAcademyVideosRouteImport.update({
+  id: '/academy-videos',
+  path: '/academy-videos',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCmsRoute = AdminCmsRouteImport.update({
+  id: '/cms',
+  path: '/cms',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCollectionsRoute = AdminCollectionsRouteImport.update({
+  id: '/collections',
+  path: '/collections',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCouponsRoute = AdminCouponsRouteImport.update({
+  id: '/coupons',
+  path: '/coupons',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCustomersRoute = AdminCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInventoryRoute = AdminInventoryRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMediaRoute = AdminMediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOrdersRoute = AdminOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProductsRoute = AdminProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProfileRoute = AdminProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReviewsRoute = AdminReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AuthForgotRoute = AuthForgotRouteImport.update({
+  id: '/forgot',
+  path: '/forgot',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthVerifyRoute = AuthVerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
+  getParentRoute: () => AuthRoute,
+} as any)
+const CollectionsSlugRoute = CollectionsSlugRouteImport.update({
+  id: '/collections/$slug',
+  path: '/collections/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyLearningCourseIdRoute = MyLearningCourseIdRouteImport.update({
+  id: '/my-learning/$courseId',
+  path: '/my-learning/$courseId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrderSuccessOrderIdRoute = OrderSuccessOrderIdRouteImport.update({
+  id: '/order-success/$orderId',
+  path: '/order-success/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentOrderIdRoute = PaymentOrderIdRouteImport.update({
+  id: '/payment/$orderId',
+  path: '/payment/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsSlugRoute = ProductsSlugRouteImport.update({
+  id: '/products/$slug',
+  path: '/products/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SoapAcademyIndexRoute = SoapAcademyIndexRouteImport.update({
+  id: '/soap-academy/',
+  path: '/soap-academy/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SoapAcademySlugRoute = SoapAcademySlugRouteImport.update({
+  id: '/soap-academy/$slug',
+  path: '/soap-academy/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyCertificateCertificateIdRoute =
+  VerifyCertificateCertificateIdRouteImport.update({
+    id: '/verify-certificate/$certificateId',
+    path: '/verify-certificate/$certificateId',
     getParentRoute: () => rootRouteImport,
   } as any)
 const AccountOrdersOrderIdRoute = AccountOrdersOrderIdRouteImport.update({
@@ -335,6 +343,17 @@ const AccountOrdersOrderIdRoute = AccountOrdersOrderIdRouteImport.update({
   path: '/$orderId',
   getParentRoute: () => AccountOrdersRoute,
 } as any)
+const ApiAcademyValidateVideoRoute = ApiAcademyValidateVideoRouteImport.update({
+  id: '/api/academy/validate-video',
+  path: '/api/academy/validate-video',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SoapAcademyCheckoutOrderIdRoute =
+  SoapAcademyCheckoutOrderIdRouteImport.update({
+    id: '/soap-academy/checkout/$orderId',
+    path: '/soap-academy/checkout/$orderId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -362,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/account/settings': typeof AccountSettingsRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/academy-content': typeof AdminAcademyContentRoute
+  '/admin/academy-videos': typeof AdminAcademyVideosRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/cms': typeof AdminCmsRoute
@@ -386,10 +406,12 @@ export interface FileRoutesByFullPath {
   '/payment/$orderId': typeof PaymentOrderIdRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/soap-academy/$slug': typeof SoapAcademySlugRoute
+  '/verify-certificate/$certificateId': typeof VerifyCertificateCertificateIdRoute
   '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/soap-academy/': typeof SoapAcademyIndexRoute
   '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/api/academy/validate-video': typeof ApiAcademyValidateVideoRoute
   '/soap-academy/checkout/$orderId': typeof SoapAcademyCheckoutOrderIdRoute
 }
 export interface FileRoutesByTo {
@@ -416,6 +438,7 @@ export interface FileRoutesByTo {
   '/account/settings': typeof AccountSettingsRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/academy-content': typeof AdminAcademyContentRoute
+  '/admin/academy-videos': typeof AdminAcademyVideosRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/cms': typeof AdminCmsRoute
@@ -440,10 +463,12 @@ export interface FileRoutesByTo {
   '/payment/$orderId': typeof PaymentOrderIdRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/soap-academy/$slug': typeof SoapAcademySlugRoute
+  '/verify-certificate/$certificateId': typeof VerifyCertificateCertificateIdRoute
   '/account': typeof AccountIndexRoute
   '/admin': typeof AdminIndexRoute
   '/soap-academy': typeof SoapAcademyIndexRoute
   '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/api/academy/validate-video': typeof ApiAcademyValidateVideoRoute
   '/soap-academy/checkout/$orderId': typeof SoapAcademyCheckoutOrderIdRoute
 }
 export interface FileRoutesById {
@@ -473,6 +498,7 @@ export interface FileRoutesById {
   '/account/settings': typeof AccountSettingsRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/academy-content': typeof AdminAcademyContentRoute
+  '/admin/academy-videos': typeof AdminAcademyVideosRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/cms': typeof AdminCmsRoute
@@ -497,10 +523,12 @@ export interface FileRoutesById {
   '/payment/$orderId': typeof PaymentOrderIdRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/soap-academy/$slug': typeof SoapAcademySlugRoute
+  '/verify-certificate/$certificateId': typeof VerifyCertificateCertificateIdRoute
   '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/soap-academy/': typeof SoapAcademyIndexRoute
   '/account/orders/$orderId': typeof AccountOrdersOrderIdRoute
+  '/api/academy/validate-video': typeof ApiAcademyValidateVideoRoute
   '/soap-academy/checkout/$orderId': typeof SoapAcademyCheckoutOrderIdRoute
 }
 export interface FileRouteTypes {
@@ -531,6 +559,7 @@ export interface FileRouteTypes {
     | '/account/settings'
     | '/admin/academy'
     | '/admin/academy-content'
+    | '/admin/academy-videos'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/cms'
@@ -555,10 +584,12 @@ export interface FileRouteTypes {
     | '/payment/$orderId'
     | '/products/$slug'
     | '/soap-academy/$slug'
+    | '/verify-certificate/$certificateId'
     | '/account/'
     | '/admin/'
     | '/soap-academy/'
     | '/account/orders/$orderId'
+    | '/api/academy/validate-video'
     | '/soap-academy/checkout/$orderId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -585,6 +616,7 @@ export interface FileRouteTypes {
     | '/account/settings'
     | '/admin/academy'
     | '/admin/academy-content'
+    | '/admin/academy-videos'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/cms'
@@ -609,10 +641,12 @@ export interface FileRouteTypes {
     | '/payment/$orderId'
     | '/products/$slug'
     | '/soap-academy/$slug'
+    | '/verify-certificate/$certificateId'
     | '/account'
     | '/admin'
     | '/soap-academy'
     | '/account/orders/$orderId'
+    | '/api/academy/validate-video'
     | '/soap-academy/checkout/$orderId'
   id:
     | '__root__'
@@ -641,6 +675,7 @@ export interface FileRouteTypes {
     | '/account/settings'
     | '/admin/academy'
     | '/admin/academy-content'
+    | '/admin/academy-videos'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/cms'
@@ -665,10 +700,12 @@ export interface FileRouteTypes {
     | '/payment/$orderId'
     | '/products/$slug'
     | '/soap-academy/$slug'
+    | '/verify-certificate/$certificateId'
     | '/account/'
     | '/admin/'
     | '/soap-academy/'
     | '/account/orders/$orderId'
+    | '/api/academy/validate-video'
     | '/soap-academy/checkout/$orderId'
   fileRoutesById: FileRoutesById
 }
@@ -696,115 +733,19 @@ export interface RootRouteChildren {
   PaymentOrderIdRoute: typeof PaymentOrderIdRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
   SoapAcademySlugRoute: typeof SoapAcademySlugRoute
+  VerifyCertificateCertificateIdRoute: typeof VerifyCertificateCertificateIdRoute
   SoapAcademyIndexRoute: typeof SoapAcademyIndexRoute
+  ApiAcademyValidateVideoRoute: typeof ApiAcademyValidateVideoRoute
   SoapAcademyCheckoutOrderIdRoute: typeof SoapAcademyCheckoutOrderIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/wishlist': {
-      id: '/wishlist'
-      path: '/wishlist'
-      fullPath: '/wishlist'
-      preLoaderRoute: typeof WishlistRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/story': {
-      id: '/story'
-      path: '/story'
-      fullPath: '/story'
-      preLoaderRoute: typeof StoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shipping': {
-      id: '/shipping'
-      path: '/shipping'
-      fullPath: '/shipping'
-      preLoaderRoute: typeof ShippingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/robots.txt': {
-      id: '/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/refunds': {
-      id: '/refunds'
-      path: '/refunds'
-      fullPath: '/refunds'
-      preLoaderRoute: typeof RefundsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/customize': {
-      id: '/customize'
-      path: '/customize'
-      fullPath: '/customize'
-      preLoaderRoute: typeof CustomizeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/checkout': {
-      id: '/checkout'
-      path: '/checkout'
-      fullPath: '/checkout'
-      preLoaderRoute: typeof CheckoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cart': {
-      id: '/cart'
-      path: '/cart'
-      fullPath: '/cart'
-      preLoaderRoute: typeof CartRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/account': {
-      id: '/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AccountRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -814,249 +755,116 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/soap-academy/': {
-      id: '/soap-academy/'
-      path: '/soap-academy'
-      fullPath: '/soap-academy/'
-      preLoaderRoute: typeof SoapAcademyIndexRouteImport
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/': {
-      id: '/admin/'
-      path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof AdminRoute
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cart': {
+      id: '/cart'
+      path: '/cart'
+      fullPath: '/cart'
+      preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/customize': {
+      id: '/customize'
+      path: '/customize'
+      fullPath: '/customize'
+      preLoaderRoute: typeof CustomizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refunds': {
+      id: '/refunds'
+      path: '/refunds'
+      fullPath: '/refunds'
+      preLoaderRoute: typeof RefundsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipping': {
+      id: '/shipping'
+      path: '/shipping'
+      fullPath: '/shipping'
+      preLoaderRoute: typeof ShippingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/story': {
+      id: '/story'
+      path: '/story'
+      fullPath: '/story'
+      preLoaderRoute: typeof StoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wishlist': {
+      id: '/wishlist'
+      path: '/wishlist'
+      fullPath: '/wishlist'
+      preLoaderRoute: typeof WishlistRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/account/': {
       id: '/account/'
       path: '/'
       fullPath: '/account/'
       preLoaderRoute: typeof AccountIndexRouteImport
-      parentRoute: typeof AccountRoute
-    }
-    '/soap-academy/$slug': {
-      id: '/soap-academy/$slug'
-      path: '/soap-academy/$slug'
-      fullPath: '/soap-academy/$slug'
-      preLoaderRoute: typeof SoapAcademySlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/products/$slug': {
-      id: '/products/$slug'
-      path: '/products/$slug'
-      fullPath: '/products/$slug'
-      preLoaderRoute: typeof ProductsSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/payment/$orderId': {
-      id: '/payment/$orderId'
-      path: '/payment/$orderId'
-      fullPath: '/payment/$orderId'
-      preLoaderRoute: typeof PaymentOrderIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/order-success/$orderId': {
-      id: '/order-success/$orderId'
-      path: '/order-success/$orderId'
-      fullPath: '/order-success/$orderId'
-      preLoaderRoute: typeof OrderSuccessOrderIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/my-learning/$courseId': {
-      id: '/my-learning/$courseId'
-      path: '/my-learning/$courseId'
-      fullPath: '/my-learning/$courseId'
-      preLoaderRoute: typeof MyLearningCourseIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/collections/$slug': {
-      id: '/collections/$slug'
-      path: '/collections/$slug'
-      fullPath: '/collections/$slug'
-      preLoaderRoute: typeof CollectionsSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/verify': {
-      id: '/auth/verify'
-      path: '/verify'
-      fullPath: '/auth/verify'
-      preLoaderRoute: typeof AuthVerifyRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/auth/signup': {
-      id: '/auth/signup'
-      path: '/signup'
-      fullPath: '/auth/signup'
-      preLoaderRoute: typeof AuthSignupRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/auth/login': {
-      id: '/auth/login'
-      path: '/login'
-      fullPath: '/auth/login'
-      preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/auth/forgot': {
-      id: '/auth/forgot'
-      path: '/forgot'
-      fullPath: '/auth/forgot'
-      preLoaderRoute: typeof AuthForgotRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/admin/settings': {
-      id: '/admin/settings'
-      path: '/settings'
-      fullPath: '/admin/settings'
-      preLoaderRoute: typeof AdminSettingsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/reviews': {
-      id: '/admin/reviews'
-      path: '/reviews'
-      fullPath: '/admin/reviews'
-      preLoaderRoute: typeof AdminReviewsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/profile': {
-      id: '/admin/profile'
-      path: '/profile'
-      fullPath: '/admin/profile'
-      preLoaderRoute: typeof AdminProfileRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/products': {
-      id: '/admin/products'
-      path: '/products'
-      fullPath: '/admin/products'
-      preLoaderRoute: typeof AdminProductsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/payments': {
-      id: '/admin/payments'
-      path: '/payments'
-      fullPath: '/admin/payments'
-      preLoaderRoute: typeof AdminPaymentsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/orders': {
-      id: '/admin/orders'
-      path: '/orders'
-      fullPath: '/admin/orders'
-      preLoaderRoute: typeof AdminOrdersRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/media': {
-      id: '/admin/media'
-      path: '/media'
-      fullPath: '/admin/media'
-      preLoaderRoute: typeof AdminMediaRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/inventory': {
-      id: '/admin/inventory'
-      path: '/inventory'
-      fullPath: '/admin/inventory'
-      preLoaderRoute: typeof AdminInventoryRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/customers': {
-      id: '/admin/customers'
-      path: '/customers'
-      fullPath: '/admin/customers'
-      preLoaderRoute: typeof AdminCustomersRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/coupons': {
-      id: '/admin/coupons'
-      path: '/coupons'
-      fullPath: '/admin/coupons'
-      preLoaderRoute: typeof AdminCouponsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/collections': {
-      id: '/admin/collections'
-      path: '/collections'
-      fullPath: '/admin/collections'
-      preLoaderRoute: typeof AdminCollectionsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/cms': {
-      id: '/admin/cms'
-      path: '/cms'
-      fullPath: '/admin/cms'
-      preLoaderRoute: typeof AdminCmsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/categories': {
-      id: '/admin/categories'
-      path: '/categories'
-      fullPath: '/admin/categories'
-      preLoaderRoute: typeof AdminCategoriesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/analytics': {
-      id: '/admin/analytics'
-      path: '/analytics'
-      fullPath: '/admin/analytics'
-      preLoaderRoute: typeof AdminAnalyticsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/academy-content': {
-      id: '/admin/academy-content'
-      path: '/academy-content'
-      fullPath: '/admin/academy-content'
-      preLoaderRoute: typeof AdminAcademyContentRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/academy': {
-      id: '/admin/academy'
-      path: '/academy'
-      fullPath: '/admin/academy'
-      preLoaderRoute: typeof AdminAcademyRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/account/settings': {
-      id: '/account/settings'
-      path: '/settings'
-      fullPath: '/account/settings'
-      preLoaderRoute: typeof AccountSettingsRouteImport
-      parentRoute: typeof AccountRoute
-    }
-    '/account/saved-designs': {
-      id: '/account/saved-designs'
-      path: '/saved-designs'
-      fullPath: '/account/saved-designs'
-      preLoaderRoute: typeof AccountSavedDesignsRouteImport
-      parentRoute: typeof AccountRoute
-    }
-    '/account/recently-viewed': {
-      id: '/account/recently-viewed'
-      path: '/recently-viewed'
-      fullPath: '/account/recently-viewed'
-      preLoaderRoute: typeof AccountRecentlyViewedRouteImport
-      parentRoute: typeof AccountRoute
-    }
-    '/account/orders': {
-      id: '/account/orders'
-      path: '/orders'
-      fullPath: '/account/orders'
-      preLoaderRoute: typeof AccountOrdersRouteImport
-      parentRoute: typeof AccountRoute
-    }
-    '/account/my-learning': {
-      id: '/account/my-learning'
-      path: '/my-learning'
-      fullPath: '/account/my-learning'
-      preLoaderRoute: typeof AccountMyLearningRouteImport
       parentRoute: typeof AccountRoute
     }
     '/account/addresses': {
@@ -1066,11 +874,249 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountAddressesRouteImport
       parentRoute: typeof AccountRoute
     }
-    '/soap-academy/checkout/$orderId': {
-      id: '/soap-academy/checkout/$orderId'
-      path: '/soap-academy/checkout/$orderId'
-      fullPath: '/soap-academy/checkout/$orderId'
-      preLoaderRoute: typeof SoapAcademyCheckoutOrderIdRouteImport
+    '/account/my-learning': {
+      id: '/account/my-learning'
+      path: '/my-learning'
+      fullPath: '/account/my-learning'
+      preLoaderRoute: typeof AccountMyLearningRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/orders': {
+      id: '/account/orders'
+      path: '/orders'
+      fullPath: '/account/orders'
+      preLoaderRoute: typeof AccountOrdersRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/recently-viewed': {
+      id: '/account/recently-viewed'
+      path: '/recently-viewed'
+      fullPath: '/account/recently-viewed'
+      preLoaderRoute: typeof AccountRecentlyViewedRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/saved-designs': {
+      id: '/account/saved-designs'
+      path: '/saved-designs'
+      fullPath: '/account/saved-designs'
+      preLoaderRoute: typeof AccountSavedDesignsRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/settings': {
+      id: '/account/settings'
+      path: '/settings'
+      fullPath: '/account/settings'
+      preLoaderRoute: typeof AccountSettingsRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/academy': {
+      id: '/admin/academy'
+      path: '/academy'
+      fullPath: '/admin/academy'
+      preLoaderRoute: typeof AdminAcademyRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/academy-content': {
+      id: '/admin/academy-content'
+      path: '/academy-content'
+      fullPath: '/admin/academy-content'
+      preLoaderRoute: typeof AdminAcademyContentRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/academy-videos': {
+      id: '/admin/academy-videos'
+      path: '/academy-videos'
+      fullPath: '/admin/academy-videos'
+      preLoaderRoute: typeof AdminAcademyVideosRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/categories': {
+      id: '/admin/categories'
+      path: '/categories'
+      fullPath: '/admin/categories'
+      preLoaderRoute: typeof AdminCategoriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/cms': {
+      id: '/admin/cms'
+      path: '/cms'
+      fullPath: '/admin/cms'
+      preLoaderRoute: typeof AdminCmsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/collections': {
+      id: '/admin/collections'
+      path: '/collections'
+      fullPath: '/admin/collections'
+      preLoaderRoute: typeof AdminCollectionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/coupons': {
+      id: '/admin/coupons'
+      path: '/coupons'
+      fullPath: '/admin/coupons'
+      preLoaderRoute: typeof AdminCouponsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/customers': {
+      id: '/admin/customers'
+      path: '/customers'
+      fullPath: '/admin/customers'
+      preLoaderRoute: typeof AdminCustomersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/inventory': {
+      id: '/admin/inventory'
+      path: '/inventory'
+      fullPath: '/admin/inventory'
+      preLoaderRoute: typeof AdminInventoryRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/media': {
+      id: '/admin/media'
+      path: '/media'
+      fullPath: '/admin/media'
+      preLoaderRoute: typeof AdminMediaRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/orders': {
+      id: '/admin/orders'
+      path: '/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AdminOrdersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/payments': {
+      id: '/admin/payments'
+      path: '/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AdminPaymentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/products': {
+      id: '/admin/products'
+      path: '/products'
+      fullPath: '/admin/products'
+      preLoaderRoute: typeof AdminProductsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/profile': {
+      id: '/admin/profile'
+      path: '/profile'
+      fullPath: '/admin/profile'
+      preLoaderRoute: typeof AdminProfileRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/reviews': {
+      id: '/admin/reviews'
+      path: '/reviews'
+      fullPath: '/admin/reviews'
+      preLoaderRoute: typeof AdminReviewsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/auth/forgot': {
+      id: '/auth/forgot'
+      path: '/forgot'
+      fullPath: '/auth/forgot'
+      preLoaderRoute: typeof AuthForgotRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/auth/signup': {
+      id: '/auth/signup'
+      path: '/signup'
+      fullPath: '/auth/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/auth/verify': {
+      id: '/auth/verify'
+      path: '/verify'
+      fullPath: '/auth/verify'
+      preLoaderRoute: typeof AuthVerifyRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/collections/$slug': {
+      id: '/collections/$slug'
+      path: '/collections/$slug'
+      fullPath: '/collections/$slug'
+      preLoaderRoute: typeof CollectionsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-learning/$courseId': {
+      id: '/my-learning/$courseId'
+      path: '/my-learning/$courseId'
+      fullPath: '/my-learning/$courseId'
+      preLoaderRoute: typeof MyLearningCourseIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/order-success/$orderId': {
+      id: '/order-success/$orderId'
+      path: '/order-success/$orderId'
+      fullPath: '/order-success/$orderId'
+      preLoaderRoute: typeof OrderSuccessOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payment/$orderId': {
+      id: '/payment/$orderId'
+      path: '/payment/$orderId'
+      fullPath: '/payment/$orderId'
+      preLoaderRoute: typeof PaymentOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products/$slug': {
+      id: '/products/$slug'
+      path: '/products/$slug'
+      fullPath: '/products/$slug'
+      preLoaderRoute: typeof ProductsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/soap-academy/': {
+      id: '/soap-academy/'
+      path: '/soap-academy'
+      fullPath: '/soap-academy/'
+      preLoaderRoute: typeof SoapAcademyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/soap-academy/$slug': {
+      id: '/soap-academy/$slug'
+      path: '/soap-academy/$slug'
+      fullPath: '/soap-academy/$slug'
+      preLoaderRoute: typeof SoapAcademySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-certificate/$certificateId': {
+      id: '/verify-certificate/$certificateId'
+      path: '/verify-certificate/$certificateId'
+      fullPath: '/verify-certificate/$certificateId'
+      preLoaderRoute: typeof VerifyCertificateCertificateIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account/orders/$orderId': {
@@ -1079,6 +1125,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/account/orders/$orderId'
       preLoaderRoute: typeof AccountOrdersOrderIdRouteImport
       parentRoute: typeof AccountOrdersRoute
+    }
+    '/api/academy/validate-video': {
+      id: '/api/academy/validate-video'
+      path: '/api/academy/validate-video'
+      fullPath: '/api/academy/validate-video'
+      preLoaderRoute: typeof ApiAcademyValidateVideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/soap-academy/checkout/$orderId': {
+      id: '/soap-academy/checkout/$orderId'
+      path: '/soap-academy/checkout/$orderId'
+      fullPath: '/soap-academy/checkout/$orderId'
+      preLoaderRoute: typeof SoapAcademyCheckoutOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -1121,6 +1181,7 @@ const AccountRouteWithChildren =
 interface AdminRouteChildren {
   AdminAcademyRoute: typeof AdminAcademyRoute
   AdminAcademyContentRoute: typeof AdminAcademyContentRoute
+  AdminAcademyVideosRoute: typeof AdminAcademyVideosRoute
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminCmsRoute: typeof AdminCmsRoute
@@ -1141,6 +1202,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAcademyRoute: AdminAcademyRoute,
   AdminAcademyContentRoute: AdminAcademyContentRoute,
+  AdminAcademyVideosRoute: AdminAcademyVideosRoute,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminCmsRoute: AdminCmsRoute,
@@ -1200,7 +1262,9 @@ const rootRouteChildren: RootRouteChildren = {
   PaymentOrderIdRoute: PaymentOrderIdRoute,
   ProductsSlugRoute: ProductsSlugRoute,
   SoapAcademySlugRoute: SoapAcademySlugRoute,
+  VerifyCertificateCertificateIdRoute: VerifyCertificateCertificateIdRoute,
   SoapAcademyIndexRoute: SoapAcademyIndexRoute,
+  ApiAcademyValidateVideoRoute: ApiAcademyValidateVideoRoute,
   SoapAcademyCheckoutOrderIdRoute: SoapAcademyCheckoutOrderIdRoute,
 }
 export const routeTree = rootRouteImport
