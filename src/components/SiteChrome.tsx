@@ -278,12 +278,6 @@ export function SiteHeader() {
             Soap Academy
           </Link>
           <Link
-            to="/about"
-            className={`hidden lg:inline text-sm font-medium tracking-wide transition hover:text-[color:var(--gold)] ${pathname.startsWith("/about") ? "text-[color:var(--gold)] border-b border-[color:var(--gold)]" : "text-[color:var(--foreground)]/75"}`}
-          >
-            About
-          </Link>
-          <Link
             to="/contact"
             className={`hidden lg:inline text-sm font-medium tracking-wide transition hover:text-[color:var(--gold)] ${pathname.startsWith("/contact") ? "text-[color:var(--gold)] border-b border-[color:var(--gold)]" : "text-[color:var(--foreground)]/75"}`}
           >

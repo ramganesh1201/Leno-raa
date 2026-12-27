@@ -320,7 +320,9 @@ function AdminProductsPage() {
                         <div className="font-medium text-neutral-900 dark:text-white">
                           {product.name}
                         </div>
-                        <div className="text-xs text-neutral-500">{meta.weight || "—"}</div>
+                        <div className="text-xs text-neutral-500">
+                          {meta.weight || (product.slug === "aloe-vera gel" ? "80 gm" : "—")}
+                        </div>
                       </td>
                       <td className="p-4">
                         <div className="text-sm text-neutral-500">

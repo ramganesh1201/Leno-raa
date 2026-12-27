@@ -116,12 +116,15 @@ function ProductPage() {
 
   const saved = user ? supabaseWishlist.some((w) => w.product_id === product.id) : localSaved;
   const isOil = product.collection === "oils" || /oil/i.test(product.category || "");
+  const isAloeGel =
+    product.slug.toLowerCase().trim() === "aloe-vera gel" ||
+    product.id === "5175244d-6a5f-4e55-bc36-8d4f3f4e4ae2";
   const hasPrice = typeof product.price === "number" && product.price > 0;
   const isOutOfStock = hasPrice && typeof product.stock === "number" && product.stock <= 0;
   const canOrder = hasPrice && !isOutOfStock;
   const unavailableLabel = !hasPrice ? "Price Coming Soon" : "Out of Stock";
 
-  const weightLabel = product.weight || (isOil ? "15 ml" : "90g");
+  const weightLabel = product.weight || (isOil ? "15 ml" : isAloeGel ? "80 gm" : "90g");
   const packagingLabel =
     product.packaging ||
     (isOil ? "Amber glass dropper bottle" : "Hand-wrapped protective packaging");
@@ -425,7 +428,7 @@ function ProductPage() {
         </div>
       </div>
 
-      {!isOil && <WhyThisSoap collection={collection.name} />}
+      {!isOil && !isAloeGel && <WhyThisSoap collection={collection.name} />}
 
       <CustomerReviews productName={product.name} productId={product.id} />
 

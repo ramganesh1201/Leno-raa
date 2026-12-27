@@ -14,6 +14,7 @@ function mapRowToProduct(row: any): Product {
   const isGoatMilk = slugLower === "goat-milk" || row.id === "d4edf043-98aa-4364-ab8d-a2a174f073ca";
   const isRosePetals = slugLower === "rose-petals-soap";
   const isSuvarnaOil = slugLower === "suvarna-glow-oil";
+  const isAloeGel = slugLower === "aloe-vera gel" || slugLower === "aloe-vera-gel" || row.id === "5175244d-6a5f-4e55-bc36-8d4f3f4e4ae2";
 
   let image = meta.image || (Array.isArray(row.images) ? row.images[0] : "") || "";
   let images: string[] =
@@ -51,6 +52,9 @@ function mapRowToProduct(row: any): Product {
       image = "/src/assets/soaps/Suvarna glow oil.jpeg";
       images = ["/src/assets/soaps/Suvarna glow oil.jpeg"];
     }
+  } else if (isAloeGel) {
+    weight = meta.weight && meta.weight.trim() ? meta.weight : "80 gm";
+    category = meta.category || "Handmade Herbal Cold Process Soap";
   }
 
   return {
@@ -62,7 +66,7 @@ function mapRowToProduct(row: any): Product {
     price,
     weight,
     packaging: meta.packaging || (isSuvarnaOil ? "Amber glass dropper bottle" : ""),
-    stock: typeof row.stock === "number" ? row.stock : 100,
+    stock: typeof row.stock === "number" ? Math.max(0, row.stock) : 0,
     status: row.status || "active",
     featured: Boolean(row.featured) || isGoatMilk || isRosePetals || isSuvarnaOil,
     tagline: meta.tagline || "",
